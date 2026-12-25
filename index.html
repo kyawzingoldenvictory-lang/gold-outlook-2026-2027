@@ -1,0 +1,2278 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="nocturne">
+  <title>၂၀၂၆–၂၀၂၇ ကမ္ဘာ့ရွှေဈေးကွက် Fundamental Analysis သင်ခန်းစာ — Sayar Kyaw Zin Tun</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* 1. Nocturne style tokens */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Fonts (Non-Latin rule: Noto Sans Myanmar first for headline/body, before monospace in label) */
+      --font-headline: 'Noto Sans Myanmar', 'EB Garamond', serif;
+      --font-body: 'Noto Sans Myanmar', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', 'Noto Sans Myanmar', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.09), transparent 45%);
+      --heading-tracking: -0.01em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --positive-tint: color-mix(in srgb, var(--positive) 12%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 12%, transparent);
+      --warning-tint: color-mix(in srgb, var(--warning) 14%, transparent);
+      --sky-border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      --brass-border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+      --positive-border: 1px solid color-mix(in srgb, var(--positive) 35%, transparent);
+      --error-border: 1px solid color-mix(in srgb, var(--error) 35%, transparent);
+      --warning-border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
+
+      /* 3. Shared tokens */
+      --positive: #52d19c;
+      --warning: #e07a5f;
+      --focus: var(--primary);
+
+      /* Type scale (Narrative tuned for Burmese + English readability) */
+      --display-size: clamp(1.85rem, 1.3rem + 2.2vw, 2.9rem);
+      --headline-size: clamp(1.45rem, 1.15rem + 1.1vw, 2rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.4vw, 1.325rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; scroll-behavior: smooth; }
+    header { position: static !important; }
+
+    body {
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.78;
+      letter-spacing: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Hero Header */
+    .hero-header {
+      background-color: var(--background);
+      background-image: var(--brass-glow);
+      border-bottom: var(--hairline);
+      padding: var(--space-2xl) var(--space-lg) var(--space-xl);
+    }
+
+    .hero-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .coord-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm) var(--space-md);
+    }
+
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: var(--sky-border);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+    }
+
+    .badge-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border: var(--brass-border);
+    }
+
+    .badge-positive {
+      background: var(--positive-tint);
+      color: var(--positive);
+      border: var(--positive-border);
+    }
+
+    .badge-error {
+      background: var(--error-tint);
+      color: var(--error);
+      border: var(--error-border);
+    }
+
+    .badge-warning {
+      background: var(--warning-tint);
+      color: var(--warning);
+      border: var(--warning-border);
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .title-en {
+      font-family: 'EB Garamond', serif;
+      font-weight: 500;
+      font-style: italic;
+      color: var(--primary);
+      display: inline-block;
+    }
+
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin: 0;
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--brass-border);
+      display: inline-block;
+    }
+
+    .objectives-box {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-left: 3px solid var(--primary);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      max-width: 78ch;
+    }
+
+    .objectives-title {
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--primary);
+      margin: 0 0 var(--space-sm) 0;
+    }
+
+    .objectives-list {
+      margin: 0;
+      padding-left: var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+      color: var(--on-surface);
+    }
+
+    /* Telemetry Strip */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .panel-compact {
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .stat-value {
+      font-family: var(--font-label);
+      font-size: clamp(1.25rem, 1.05rem + 0.75vw, 1.65rem);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0;
+    }
+
+    .stat-note {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Quick Jump Nav */
+    .jump-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+    }
+
+    .jump-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .jump-link:hover {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Sections */
+    .module-section {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-xl);
+      border-top: var(--hairline);
+    }
+
+    .module-section:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .section-header {
+      display: grid;
+      gap: var(--space-xs);
+      max-width: 75ch;
+    }
+
+    .section-heading {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .section-lede {
+      color: var(--on-surface-variant);
+      margin: 0;
+      max-width: 68ch;
+    }
+
+    /* Module 1: Macro Drivers Grid */
+    .drivers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .driver-card {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+      transition: border-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+
+    .driver-card:hover {
+      border-color: var(--outline);
+    }
+
+    .driver-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+
+    .driver-title {
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.4;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .driver-metric {
+      font-family: var(--font-label);
+      font-size: 0.9rem;
+      color: var(--primary);
+      font-weight: 500;
+      margin-top: var(--space-xs);
+    }
+
+    .cause-effect-flow {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .ce-step {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .ce-step-effect {
+      background: var(--background);
+      border: var(--brass-border);
+    }
+
+    .ce-tag {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+
+    .ce-step-effect .ce-tag {
+      color: var(--primary);
+    }
+
+    .ce-text {
+      margin: 0;
+      font-size: 0.95rem;
+      line-height: 1.72;
+      color: var(--on-surface);
+    }
+
+    /* Interactive Lab Split */
+    .lab-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .observation-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      color: var(--on-surface);
+    }
+
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: 300px;
+    }
+
+    .chart-box-tall {
+      position: relative;
+      width: 100%;
+      min-height: 440px;
+    }
+
+    /* Sliders & Controls */
+    .slider-group {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .slider-row {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .slider-label {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+
+    .slider-val {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      min-height: 44px;
+      accent-color: var(--primary);
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+      color: var(--on-primary);
+    }
+
+    .btn-active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .sim-output-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+
+    /* Module 2: Scenario Tabs & Cards */
+    .scenario-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .scenarios-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+
+    .scenario-card {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+      transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+
+    .scenario-card.is-selected {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary), var(--panel-highlight);
+    }
+
+    .scenario-card.is-dimmed {
+      opacity: 0.65;
+    }
+
+    .scenario-price {
+      font-family: var(--font-label);
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      margin: 0;
+    }
+
+    .scenario-list {
+      margin: 0;
+      padding-left: var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+      font-size: 0.94rem;
+    }
+
+    .scenario-detail-panel {
+      background: var(--surface-container-low);
+      border: var(--brass-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    /* 10-Source Table */
+    .table-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+    }
+
+    th, td {
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+      background: var(--surface-container-low);
+    }
+
+    td.num, th.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    tbody tr:hover {
+      background: var(--surface-container-high);
+    }
+
+    /* Module 3: Synthesis & Conflicts */
+    .conflict-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-lg);
+    }
+
+    .conflict-card {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .conflict-columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .conflict-box {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    .synthesis-box {
+      background: var(--background);
+      border: var(--sky-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    /* Conflict Detective */
+    .detective-panel {
+      background: var(--surface-container-low);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    /* Takeaway, Risk & Quiz */
+    .takeaways-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .takeaway-num {
+      font-family: 'EB Garamond', serif;
+      font-size: 2rem;
+      font-weight: 500;
+      color: var(--primary);
+      line-height: 1;
+      margin-bottom: var(--space-xs);
+    }
+
+    .risk-callout {
+      background: var(--surface-container);
+      border: var(--warning-border);
+      border-left: 4px solid var(--warning);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .quiz-container {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .quiz-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+
+    .quiz-question-card {
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .quiz-option {
+      width: 100%;
+      text-align: left;
+      justify-content: flex-start;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      line-height: 1.65;
+      background: var(--surface-container-low);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .quiz-option:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+
+    .quiz-option.is-correct {
+      background: var(--positive-tint);
+      border-color: var(--positive);
+      color: var(--on-surface);
+    }
+
+    .quiz-option.is-wrong {
+      background: var(--error-tint);
+      border-color: var(--error);
+      color: var(--on-surface);
+    }
+
+    .quiz-feedback {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-size: 0.94rem;
+      display: none;
+    }
+
+    .quiz-feedback.is-visible {
+      display: block;
+    }
+
+    .quiz-feedback.is-correct-fb {
+      border-color: var(--positive);
+    }
+
+    .quiz-feedback.is-wrong-fb {
+      border-color: var(--error);
+    }
+
+    /* Disclaimer Footer */
+    .disclaimer-box {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      font-size: 0.92rem;
+      color: var(--on-surface-variant);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .save-status {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      color: var(--positive);
+    }
+
+    .reveal-item {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+
+    @media (max-width: 900px) {
+      .lab-split {
+        grid-template-columns: 1fr;
+      }
+      .scenarios-grid {
+        grid-template-columns: 1fr;
+      }
+      .conflict-columns {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hero-header {
+        padding: var(--space-xl) var(--space-md) var(--space-lg);
+      }
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .panel, .driver-card, .scenario-card, .conflict-card, .quiz-question-card {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- COURSE HEADER & INSTRUCTOR CREDIT -->
+  <header class="hero-header">
+    <div class="hero-inner">
+      <div class="coord-row">
+        <span class="badge badge-brass">EDUCATIONAL MODULE · 2026–2027</span>
+        <span class="coord-label">SPOT REFERENCE: DEC 23–24, 2026 · XAU/USD</span>
+      </div>
+
+      <div>
+        <h1 class="title">
+          ၂၀၂၆–၂၀၂၇ ကမ္ဘာ့ရွှေဈေးကွက် အခြေခံအချက်အလက် ခွဲခြမ်းစိတ်ဖြာမှု
+          <span class="title-en">(Global Gold Market Fundamental Analysis)</span>
+        </h1>
+        <p class="deck-brass">Prepared by Sayar Kyaw Zin Tun (Kyaw Zin / Market Analyst)</p>
+      </div>
+
+      <div class="objectives-box">
+        <h2 class="objectives-title">ယခုသင်ခန်းစာ၏ ရည်ရွယ်ချက် (Lesson Objectives)</h2>
+        <ol class="objectives-list">
+          <li>၂၀၂၆ ခုနှစ် ဇန်နဝါရီလ စံချိန်တင် $5,500–$5,600/oz မှ ဒီဇင်ဘာလ $3,597–$3,648/oz ဝန်းကျင်သို့ ပြန်လည်ကျဆင်းခဲ့သော ရွှေဈေးကွက်၏ အဓိက မက်ခရိုမောင်းနှင်အားများ (Core Macro Drivers) ကို "အကြောင်းရင်း → သက်ရောက်မှု" စနစ်ဖြင့် နားလည်သဘောပေါက်စေရန်။</li>
+          <li>၂၀၂၇ ခုနှစ်အတွက် Bullish, Base Case နှင့် Bearish အခြေအနေ ၃ ရပ်နှင့် ကမ္ဘာ့ဘဏ်/သုတေသနအဖွဲ့အစည်း ၁၀ ခုကျော်၏ ခန့်မှန်းချက် ကွာဟမှုများ (Forecast Divergences) ကို စနစ်တကျ နှိုင်းယှဉ်သုံးသပ်တတ်စေရန်။</li>
+          <li>သုတေသနအစီရင်ခံစာများ (Reports) ကြား ယူဆချက် မတူညီမှုများကို Macro Context, Liquidity နှင့် Geopolitics ရှုထောင့်များဖြင့် စိစစ်နိုင်ပြီး Risk Management / Position Sizing စည်းကမ်းများကို လက်တွေ့အသုံးချနိုင်စေရန်။</li>
+        </ol>
+      </div>
+
+      <!-- Market Telemetry Strip -->
+      <div class="telemetry-grid" aria-label="2026 Market Snapshot">
+        <div class="panel panel-compact">
+          <div class="coord-label">GOLD SPOT (DEC 23–24, 2026)</div>
+          <div class="stat-value">$3,597 – $3,648 /oz</div>
+          <p class="stat-note">၂၀၂၆ ဇန်နဝါရီ Peak (~$5,600) မှ ~35% ကျဆင်း (-16.4% YTD)</p>
+        </div>
+        <div class="panel panel-compact">
+          <div class="coord-label">FED FUNDS &amp; 2027 DOT PLOT</div>
+          <div class="stat-value">4.00% – 4.25%</div>
+          <p class="stat-note">၂၀၂၇ နှစ်ကုန် Median 4.625% (+2 Hikes ခန့်မှန်း)</p>
+        </div>
+        <div class="panel panel-compact">
+          <div class="coord-label">US PCE INFLATION (NOV 2026)</div>
+          <div class="stat-value">3.8% Headline / 3.4% Core</div>
+          <p class="stat-note">Fed 2% Target သို့ ၂၀၂၉ မှ ပြန်ရောက်နိုင်မည်ဟု ခန့်မှန်း</p>
+        </div>
+        <div class="panel panel-compact">
+          <div class="coord-label">2026 REALIZED VOLATILITY</div>
+          <div class="stat-value">29.0% Annualized</div>
+          <p class="stat-note">၂၀၀၈ စံချိန် (31%) နီးပါး မြင့်တက်နေ၍ Risk ထိန်းရန်လိုအပ်</p>
+        </div>
+      </div>
+
+      <nav class="jump-nav" aria-label="Lesson Modules Navigation">
+        <a class="jump-link" href="#module-1">Module 1: Core Macro Drivers</a>
+        <a class="jump-link" href="#module-2">Module 2: 2026 vs. 2027 Scenarios</a>
+        <a class="jump-link" href="#module-3">Module 3: Source Synthesis &amp; Conflicts</a>
+        <a class="jump-link" href="#takeaways-quiz">Takeaways &amp; Self-Check Quiz</a>
+        <a class="jump-link" href="#disclaimer">Disclaimer &amp; Sources</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-grid">
+
+    <!-- MODULE 1: CORE MACRO DRIVERS -->
+    <section id="module-1" class="module-section">
+      <div class="section-header">
+        <span class="coord-label">MODULE 01 · CAUSE → EFFECT MECHANISM</span>
+        <h2 class="section-heading">အတိုးနှုန်းနှင့် ဒေါ်လာအားကောင်းမှုက ၂၀၂၆ ရွှေဈေးကို ဖိအားပေးခဲ့သော်လည်း ဝယ်လိုအားအခြေခံများ ခိုင်မာနေဆဲဖြစ်သည်</h2>
+        <p class="section-lede">
+          ရွှေဈေးကွက်ကို လေ့လာရာတွင် ဈေးနှုန်းအတက်အကျတစ်ခုတည်းကို မကြည့်ဘဲ မက်ခရိုစီးပွားရေး အကြောင်းရင်း (Macro Driver) တစ်ခုချင်းစီက ရွှေဈေးအပေါ် မည်သည့်ယန္တရား (Transmission Mechanism) ဖြင့် သက်ရောက်သနည်းဆိုသည်ကို ခွဲခြားသိရှိရန် လိုအပ်ပါသည်။
+        </p>
+      </div>
+
+      <div class="drivers-grid">
+        <!-- 1. Fed Interest Rate / Dot Plot -->
+        <article class="driver-card">
+          <div class="driver-top">
+            <div>
+              <h3 class="driver-title">၁။ Fed Interest Rate / Dot Plot (ဗဟိုဘဏ် အတိုးနှုန်းနှင့် ခန့်မှန်းချက်)</h3>
+              <div class="driver-metric">Current: 4.00%–4.25% | 2027 Median: 4.625%</div>
+            </div>
+            <span class="badge badge-error">Hawkish Headwind</span>
+          </div>
+          <div class="cause-effect-flow">
+            <div class="ce-step">
+              <span class="ce-tag">အကြောင်းရင်း (CAUSE)</span>
+              <p class="ce-text">
+                Fed Chair Kevin Warsh ဦးဆောင်သော FOMC သည် ၂၀၂၆ စက်တင်ဘာ (16) နှင့် ဒီဇင်ဘာ (9) တို့တွင် 25 bps စီ ၂ ကြိမ်တိုးမြှင့်ပြီး 4.00%–4.25% သို့ ရောက်ရှိခဲ့သည် (12-0 တညီတညွတ်တည်း မဲခွဲ)။ ဒီဇင်ဘာ Dot Plot တွင် ၂၀၂၇ နှစ်ကုန် Median သည် စက်တင်ဘာ 4.125% မှ 4.625% သို့ ခုန်တက်လာပြီး နောက်ထပ် 25 bps ၂ ကြိမ် (4.50%–4.75%) ထပ်တိုးနိုင်ကြောင်း ညွှန်ပြထားသည် (17/18 ဦးက ၂ ကြိမ်နှင့်အထက် ခန့်မှန်း)။
+              </p>
+            </div>
+            <div class="ce-step ce-step-effect">
+              <span class="ce-tag">ရွှေဈေးအပေါ် သက်ရောက်မှု (EFFECT ON GOLD)</span>
+              <p class="ce-text">
+                ရွှေသည် အတိုးနှုန်းမပေးသော ပိုင်ဆိုင်မှု (Non-yielding Asset) ဖြစ်သဖြင့် မူဝါဒအတိုးနှုန်း ၂၀၂၈ အထိ 4% အထက် (Higher for Longer) ရှိနေမည့် အလားအလာက ရွှေကိုင်ဆောင်ခြင်း၏ အခွင့်အလမ်းကုန်ကျစရိတ် (Opportunity Cost) ကို မြင့်တက်စေပြီး ရင်းနှီးမြှုပ်နှံသူများကို အတိုးရသော ငွေတိုက်စာချုပ်များဘက်သို့ ရွှေ့ပြောင်းစေသည်။
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. 10-Year US Treasury Yields -->
+        <article class="driver-card">
+          <div class="driver-top">
+            <div>
+              <h3 class="driver-title">၂။ 10-Year US Treasury Yields (၁၀ နှစ်သက်တမ်း အမေရိကန် ငွေတိုက်စာချုပ် အထွက်နှုန်း)</h3>
+              <div class="driver-metric">2026 Move: +~100 bps YTD (Breached 5.0%)</div>
+            </div>
+            <span class="badge badge-error">High Sensitivity</span>
+          </div>
+          <div class="cause-effect-flow">
+            <div class="ce-step">
+              <span class="ce-tag">အကြောင်းရင်း (CAUSE)</span>
+              <p class="ce-text">
+                ၂၀၂၆ ခုနှစ်အတွင်း 10Y US Treasury Yield သည် ၁% နီးပါး မြင့်တက်ခဲ့ပြီး ဒီဇင်ဘာနှောင်းပိုင်းတွင် ၅% အထက်သို့ ကျော်လွန်ခဲ့သည်။ World Gold Council (WGC) ၏ စံပြုခွဲခြမ်းစိတ်ဖြာမှုအရ ၂၀၂၇ နှစ်ကုန်တွင် 4.75%–5.00% ဝန်းကျင် ရှိနိုင်သည်ဟု ဈေးကွက်က မျှော်မှန်းထားသည်။
+              </p>
+            </div>
+            <div class="ce-step ce-step-effect">
+              <span class="ce-tag">ရွှေဈေးအပေါ် သက်ရောက်မှု (EFFECT ON GOLD)</span>
+              <p class="ce-text">
+                WGC Model အရ 10Y Yield သည် မျှော်မှန်းချက်ထက် +50 bps တည်ငြိမ်စွာ မြင့်တက်တိုင်း ရွှေဈေး ၁၀% ခန့် ကျဆင်းတတ်ပြီး -50 bps ကျဆင်းတိုင်း ၁၀% ခန့် ပြန်လည်မြင့်တက်နိုင်သည်။ Yield 5% အထက် တက်ခြင်းက ရွှေဈေးကို ဖိအားပေးသော်လည်း 6% ကျော်ပါက စီးပွားရေးထိခိုက်နိုင်သဖြင့် အကျဘက်တွင် အကန့်အသတ် (Floor Cushion) ရှိနေသည်။
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. Global Bond Yields -->
+        <article class="driver-card">
+          <div class="driver-top">
+            <div>
+              <h3 class="driver-title">၃။ Global Bond Yields (ကမ္ဘာ့ငွေတိုက်စာချုပ် အထွက်နှုန်းများ)</h3>
+              <div class="driver-metric">2027 Est: UK 4.75% · EZ 3.0% · JP 2.0%</div>
+            </div>
+            <span class="badge">Regional Divergence</span>
+          </div>
+          <div class="cause-effect-flow">
+            <div class="ce-step">
+              <span class="ce-tag">အကြောင်းရင်း (CAUSE)</span>
+              <p class="ce-text">
+                Bank of Japan (BoJ) သည် ၁၉၉၅ နောက်ပိုင်း အမြင့်ဆုံးအတိုးနှုန်းသို့ တိုးမြှင့်ခဲ့ပြီး ၂၀၂၇ နှစ်ကုန်တွင် UK 4.75%, Eurozone 3.00%, Japan 2.00% ခန့် ရှိနိုင်ကြောင်း WGC က ဖော်ပြသည်။ သို့သော် အာရှနှင့် ဥရောပအတိုးနှုန်းများမှာ အမေရိကန်ထက် နှိုင်းယှဉ်ချက်အရ နိမ့်နေဆဲဖြစ်သည်။
+              </p>
+            </div>
+            <div class="ce-step ce-step-effect">
+              <span class="ce-tag">ရွှေဈေးအပေါ် သက်ရောက်မှု (EFFECT ON GOLD)</span>
+              <p class="ce-text">
+                ကမ္ဘာ့အတိုးနှုန်းများ ယေဘုယျမြင့်လာခြင်းက ငွေဖြစ်လွယ်မှု (Liquidity) ကို တင်းကျပ်စေသော်လည်း US ထက် အတိုးနှုန်းနိမ့်သော ဥရောပနှင့် အာရှဒေသများမှ Gold ETF များသို့ ၂၀၂၆ တွင် $40B–$41B ခန့် ဆက်တိုက်စီးဝင်ခဲ့သည်။ ထို့ကြောင့် အာရှဈေးကွက်ဖွင့်ချိန် (Asian Session) တွင် ရွှေဈေးခိုင်မာပြီး US Session တွင် ပြန်ကျလေ့ရှိသည်။
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. USD Index (DXY) -->
+        <article class="driver-card">
+          <div class="driver-top">
+            <div>
+              <h3 class="driver-title">၄။ USD Index / DXY (အမေရိကန်ဒေါ်လာ အညွှန်းကိန်း)</h3>
+              <div class="driver-metric">2026 Move: +6.5% YTD | 2027 Est: -1.5%</div>
+            </div>
+            <span class="badge badge-error">Inverse Driver</span>
+          </div>
+          <div class="cause-effect-flow">
+            <div class="ce-step">
+              <span class="ce-tag">အကြောင်းရင်း (CAUSE)</span>
+              <p class="ce-text">
+                အမေရိကန်အတိုးနှုန်း ကွာဟချက် (Rate Differentials) နှင့် AI နည်းပညာကဏ္ဍသို့ ရင်းနှီးမြှုပ်နှံမှု စီးဝင်ခြင်းတို့ကြောင့် ၂၀၂၆ တွင် DXY Index သည် 6.5% မြင့်တက်ခဲ့သည်။ WGC ၏ GRAM ခွဲခြမ်းစိတ်ဖြာမှုအရ ၂၀၂၆ ရွှေဈေးအတက်အကျ၏ 15% ကို FX/USD အပြောင်းအလဲက ရှင်းပြနိုင်သည်။
+              </p>
+            </div>
+            <div class="ce-step ce-step-effect">
+              <span class="ce-tag">ရွှေဈေးအပေါ် သက်ရောက်မှု (EFFECT ON GOLD)</span>
+              <p class="ce-text">
+                WGC Sensitivity အရ USD ၂% အားကောင်းတိုင်း ရွှေဈေး ၃% ခန့် ကျဆင်းလေ့ရှိသည်။ ဒေါ်လာတက်မှုကြောင့် ၂၀၂၆ တွင် USD ရွှေဈေး -16.4% ကျသော်လည်း အခြားငွေကြေးများတွင် (INR -6.0%, EUR -9.6%, TRY -1.0%) ကျဆင်းမှု ပိုနည်းခဲ့သည်။ ၂၀၂၇ တွင် USD 1.5% ခန့် အားပျော့လာပါက ရွှေဈေးအတွက် အထောက်အကူဖြစ်လာမည်။
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 5. Inflation (CPI/PCE) -->
+        <article class="driver-card">
+          <div class="driver-top">
+            <div>
+              <h3 class="driver-title">၅။ Inflation — CPI / PCE (ငွေကြေးဖောင်းပွမှုနှုန်း)</h3>
+              <div class="driver-metric">Nov 2026: PCE 3.8% | Core PCE 3.4%</div>
+            </div>
+            <span class="badge badge-warning">Dual Effect</span>
+          </div>
+          <div class="cause-effect-flow">
+            <div class="ce-step">
+              <span class="ce-tag">အကြောင်းရင်း (CAUSE)</span>
+              <p class="ce-text">
+                ၂၀၂၆ နိုဝင်ဘာ US PCE Inflation သည် 3.8% YoY (ခန့်မှန်း 3.7%) နှင့် Core PCE 3.4% YoY (ခန့်မှန်း 3.3%) ဖြင့် Fed ၏ 2% ပန်းတိုင်ထက် မြင့်နေဆဲဖြစ်သည်။ Fed က ၂၀၂၇ Core PCE ခန့်မှန်းချက်ကို 2.5% မှ 2.7% သို့ တိုးမြှင့်ထားပြီး 2% ပန်းတိုင်သို့ ၂၀၂၉ မှ ရောက်မည်ဟု ခန့်မှန်းသည်။
+              </p>
+            </div>
+            <div class="ce-step ce-step-effect">
+              <span class="ce-tag">ရွှေဈေးအပေါ် သက်ရောက်မှု (EFFECT ON GOLD)</span>
+              <p class="ce-text">
+                အရေးကြီးသော တွေ့ရှိချက်မှာ WGC အရ Inflation +2pp တက်တိုင်း ရွှေဈေး +1% သာ တိုက်ရိုက်တက်သော်လည်း ၎င်းကြောင့် Fed က အတိုးနှုန်းတိုးမည်ဆိုပါက ရွှေဈေး -10% ထိ ပြန်ကျနိုင်သဖြင့် ရေတိုတွင် "Hot Inflation = Bearish Gold" ဖြစ်တတ်သည်။ သို့သော် ရေရှည် ၁၀ နှစ်တာတွင် 2%–3% inflation ကြောင့် USD ဝယ်ယူနိုင်စွမ်း 18%–26% ကျဆင်းသဖြင့် ရွှေသည် Long-term Hedge အဖြစ် ခိုင်မာနေဆဲဖြစ်သည်။
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 6. US GDP Growth -->
+        <article class="driver-card">
+          <div class="driver-top">
+            <div>
+              <h3 class="driver-title">၆။ US GDP Growth &amp; Labor Mix (အမေရိကန် စီးပွားရေးတိုးတက်မှု)</h3>
+              <div class="driver-metric">Q3 2026 GDP: +4.3% | Nov Payrolls: -6,000</div>
+            </div>
+            <span class="badge badge-warning">Mixed Signal</span>
+          </div>
+          <div class="cause-effect-flow">
+            <div class="ce-step">
+              <span class="ce-tag">အကြောင်းရင်း (CAUSE)</span>
+              <p class="ce-text">
+                ၂၀၂၆ Q3 US Real GDP သည် 4.3% annualized (Q2 2.2% မှ) သို့ ၂ ဆနီးပါး တိုးတက်ခဲ့ပြီး Fed က ၂၀၂၆ GDP ခန့်မှန်းချက်ကို 2.3% မှ 2.9% သို့ တိုးမြှင့်ခဲ့သည်။ နိုဝင်ဘာ စားသုံးသူအသုံးစရိတ် +0.4% (+$89.2B) တက်သော်လည်း Nonfarm Payrolls -6,000 ကျဆင်းခြင်းနှင့် Durable Goods -1.6% ကျဆင်းခြင်းတို့က အလုပ်သမားဈေးကွက် အားနည်းစပြုနေကြောင်း ပြသနေသည်။
+              </p>
+            </div>
+            <div class="ce-step ce-step-effect">
+              <span class="ce-tag">ရွှေဈေးအပေါ် သက်ရောက်မှု (EFFECT ON GOLD)</span>
+              <p class="ce-text">
+                WGC အရ ကမ္ဘာ့ Nominal GDP 2% တက်ခြင်းသည် ရေရှည်တွင် ရွှေဈေး +1.7% အထောက်အကူပြုသည်။ သို့သော် ရေတိုတွင် US GDP အားကောင်းနေခြင်းက Recession မဖြစ်ဘဲ Fed အား အတိုးနှုန်းမြင့်ထားခွင့် (Room to Hike) ပေးသဖြင့် ရွှေကို ဖိအားပေးသည်။ အလုပ်သမားဈေးကွက် ဆက်အားနည်းပြီး Stagflation ဖြစ်လာမှသာ ရွှေဈေး ပြန်တက်မည်ဖြစ်သည်။
+              </p>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Interactive WGC Sensitivity Lab + Fed Dot Plot Chart -->
+      <div class="lab-split">
+        <div class="panel">
+          <div class="coord-label">INTERACTIVE MODEL · WORLD GOLD COUNCIL ELASTICITIES</div>
+          <h3 class="driver-title" style="margin-top: var(--space-xs);">WGC ၂၀၂၇ ရွှေဈေး Sensitivity စမ်းသပ်ခန်း (What-If Simulator)</h3>
+          <p class="stat-note" style="margin-bottom: var(--space-md);">
+            အောက်ပါ Slider များကို ရွှေ့ကြည့်ခြင်းဖြင့် မက်ခရိုအချက်အလက် ပြောင်းလဲမှုတစ်ခုချင်းစီက Baseline ဈေး $3,648/oz အပေါ် မည်မျှ သက်ရောက်နိုင်ကြောင်း တွက်ချက်ကြည့်ပါ။
+          </p>
+
+          <div class="preset-row" style="margin-bottom: var(--space-md);">
+            <button type="button" class="btn" onclick="applySimPreset('consensus')">၂၀၂၇ Consensus Baseline</button>
+            <button type="button" class="btn" onclick="applySimPreset('hawkish')">Fed Hawkish Shock</button>
+            <button type="button" class="btn" onclick="applySimPreset('pivot')">Economic Slowdown / Pivot</button>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <label class="slider-label" for="slider-yield">US 10Y Treasury Yield Shift (bps) — +50 bps = -10%</label>
+                <span class="slider-val" id="val-yield">0 bps</span>
+              </div>
+              <input type="range" id="slider-yield" min="-150" max="100" step="25" value="0" oninput="updateSimFromSlider('yield', this.value)">
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <label class="slider-label" for="slider-usd">USD Index (DXY) Shift (%) — +2% = -3%</label>
+                <span class="slider-val" id="val-usd">0.0%</span>
+              </div>
+              <input type="range" id="slider-usd" min="-6" max="6" step="0.5" value="0" oninput="updateSimFromSlider('usd', this.value)">
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <label class="slider-label" for="slider-gpr">Geopolitical Risk (GPR Index) Shift — +50 pts = +10%</label>
+                <span class="slider-val" id="val-gpr">0 pts</span>
+              </div>
+              <input type="range" id="slider-gpr" min="-50" max="100" step="10" value="0" oninput="updateSimFromSlider('gpr', this.value)">
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <label class="slider-label" for="slider-cb">Extra Central Bank Demand (Tonnes) — +50t = +3%</label>
+                <span class="slider-val" id="val-cb">0 t</span>
+              </div>
+              <input type="range" id="slider-cb" min="-150" max="200" step="25" value="0" oninput="updateSimFromSlider('cb', this.value)">
+            </div>
+          </div>
+
+          <div class="sim-output-bar">
+            <div class="observation-well">
+              <div class="coord-label">COMBINED PRICE IMPACT</div>
+              <div class="stat-value" id="sim-pct-output">0.0%</div>
+            </div>
+            <div class="observation-well">
+              <div class="coord-label">IMPLIED GOLD LEVEL (FROM $3,648)</div>
+              <div class="stat-value" id="sim-price-output">$3,648 /oz</div>
+            </div>
+          </div>
+          <p class="stat-note" style="margin-top: var(--space-sm);">
+            မှတ်ချက် — WGC ၏ Ceteris Paribus (အခြားအချက်များ မပြောင်းလဲဟု ယူဆသော) စံနှုန်းများကို ပေါင်းစပ်တွက်ချက်ထားခြင်းဖြစ်၍ သင်ခန်းစာ လေ့ကျင့်ရန်သာ ဖြစ်ပါသည်။
+          </p>
+        </div>
+
+        <div class="panel">
+          <div class="coord-label">FOMC DEC 9, 2026 DOT PLOT · 18 OFFICIALS</div>
+          <h3 class="driver-title" style="margin-top: var(--space-xs);">၂၀၂၇ နှစ်ကုန် Fed အတိုးနှုန်း ခန့်မှန်းချက် မဲခွဲမှု</h3>
+          <p class="stat-note" style="margin-bottom: var(--space-md);">
+            FOMC အဖွဲ့ဝင် ၁၈ ဦးအနက် ၁၇ ဦးက ၂၀၂၇ တွင် အတိုးနှုန်း ၂ ကြိမ် (သို့) ၃ ကြိမ် ထပ်တိုးမည်ဟု မဲပေးထားပြီး ၁ ဦးကသာ လျှော့ချရန် ခန့်မှန်းထားသည်။
+          </p>
+          <div class="observation-well">
+            <div class="chart-box">
+              <canvas id="dotPlotChart" aria-label="Fed December 2026 Dot Plot for End-2027"></canvas>
+            </div>
+          </div>
+          <p class="stat-note" style="margin-top: var(--space-sm);">
+            Source: Federal Reserve Summary of Economic Projections (Dec 9, 2026) · 2027 Median = 4.625% (Up from 4.125% in Sep 2026).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 2: 2026 VS 2027 SCENARIOS & 10-SOURCE DIVERGENCE -->
+    <section id="module-2" class="module-section">
+      <div class="section-header">
+        <span class="coord-label">MODULE 02 · 2026 VS. 2027 SCENARIOS &amp; INSTITUTIONAL DISPERSION</span>
+        <h2 class="section-heading">၂၀၂၇ အတွက် Bullish, Base Case နှင့် Bearish အခြေအနေ ၃ ရပ်ကြား ခန့်မှန်းချက် $1,350+/oz ခန့် ကွာဟနေသည်</h2>
+        <p class="section-lede">
+          ၂၀၂၄ တွင် +27.2% နှင့် ၂၀၂၅ တွင် ~+65% မြင့်တက်ခဲ့ပြီးနောက် ၂၀၂၆ တွင် ဇန်နဝါရီ စံချိန်တင် $5,500–$5,600/oz မှ ဒီဇင်ဘာ $3,597–$3,648/oz သို့ ပြန်ဆင်းခဲ့ခြင်းသည် "Secular Bull Market အတွင်း ခေတ္တနားခိုမှု (Consolidation)" လား သို့မဟုတ် "Bearish Cycle အစ" လားဆိုသည်အပေါ် အဖွဲ့အစည်း ၁၀ ခုကျော်၏ ၂၀၂၇ အမြင်များ ကွဲပြားနေပါသည်။
+        </p>
+      </div>
+
+      <!-- Scenario Tabs -->
+      <div class="scenario-tabs" role="tablist" aria-label="2027 Gold Scenarios">
+        <button type="button" class="btn btn-active" id="tab-all" onclick="selectScenario('all')" role="tab" aria-selected="true">၃ ခုလုံး ယှဉ်ကြည့်ရန် (Compare All)</button>
+        <button type="button" class="btn" id="tab-bull" onclick="selectScenario('bull')" role="tab" aria-selected="false">Bullish Case (အတက်ဘက်)</button>
+        <button type="button" class="btn" id="tab-base" onclick="selectScenario('base')" role="tab" aria-selected="false">Base Case (အခြေခံ)</button>
+        <button type="button" class="btn" id="tab-bear" onclick="selectScenario('bear')" role="tab" aria-selected="false">Bearish Case (အကျဘက်)</button>
+      </div>
+
+      <!-- 3 Scenario Cards -->
+      <div class="scenarios-grid">
+        <!-- Bullish -->
+        <article class="scenario-card" id="card-bull">
+          <div class="coord-row" style="justify-content: space-between;">
+            <span class="badge badge-positive">BULLISH SCENARIO</span>
+            <span class="coord-label">WGC +10% TO +20%+</span>
+          </div>
+          <h3 class="driver-title">စီးပွားရေး အရှိန်ကျပြီး Fed Pivot ဖြစ်ပေါ်မှု</h3>
+          <p class="scenario-price">$4,500 – $5,500 /oz</p>
+          <p class="stat-note">UBS ($5,000), Morgan Stanley (&gt;$5,000), HSBC ($4,825–$5,300), State Street Bull 10% Prob ($4,750–$5,500), WGC Bull ($4,015–$4,380+)</p>
+          <ul class="scenario-list">
+            <li><strong>Macro Trigger:</strong> US အလုပ်သမားဈေးကွက် (Nov -6,000 payrolls) ဆက်လက်အားနည်းခြင်း သို့မဟုတ် AI $700B+ ရင်းနှီးမြှုပ်နှံမှု Bubble ပြိုကွဲ၍ စတော့ဈေးကွက် ကျဆင်းခြင်း။</li>
+            <li><strong>Rates &amp; USD:</strong> Fed က Restrictive မှ Accommodative သို့ ပြောင်းလဲကာ 10Y Treasury Yield 75–200 bps ကျဆင်းပြီး DXY အားပျော့ခြင်း။</li>
+            <li><strong>Flows:</strong> Western Gold ETF များသို့ 109t–437t ပြန်လည်စီးဝင်ခြင်း (State Street) နှင့် ဗဟိုဘဏ်များက 700t–876t+ ဆက်ဝယ်ခြင်း။</li>
+          </ul>
+        </article>
+
+        <!-- Base Case -->
+        <article class="scenario-card" id="card-base">
+          <div class="coord-row" style="justify-content: space-between;">
+            <span class="badge badge-brass">BASE CASE SCENARIO</span>
+            <span class="coord-label">TWO HALVES OF 2027</span>
+          </div>
+          <h3 class="driver-title">နှစ်ဆန်း ငြိမ်သက်ပြီး H2 တွင် ပြန်လည်ဦးမော့မှု</h3>
+          <p class="scenario-price">$3,650 – $4,650 /oz</p>
+          <p class="stat-note">WGC Baseline (~$3,648 ±5% if unchanged), JPM Dec ($4,100 avg / $4,500 Q4), ING ($4,200 avg / $4,500 Q4), Citi ($4,275), BofA ($4,438), Goldman ($4,650), State Street Base 65% Prob ($4,500–$5,000 H2)</p>
+          <ul class="scenario-list">
+            <li><strong>Macro Trigger:</strong> Fed သည် Q1 2027 (Jan 27) ဝန်းကျင်တွင် Peak Hawkishness သို့ ရောက်ရှိပြီး နှစ်လယ်ပိုင်းတွင် ဈေးကွက်က Rate Cut ကို စတင်တွက်ချက်လာခြင်း။</li>
+            <li><strong>2026 vs 2027 Shift:</strong> ၂၀၂၆ H1/Q3 တွင် လက်ဝတ်ရတနာ (-17%) နှင့် Bar/Coin (-19%) ဝယ်လိုအား ကျခဲ့သော်လည်း ၂၀၂၇ တွင် ဈေးသက်သာမှုကြောင့် တရုတ်နှင့် အိန္ဒိယ ဝယ်လက်များ ပြန်ဝင်လာခြင်း။</li>
+            <li><strong>Support Floor:</strong> ဗဟိုဘဏ်ဝယ်လိုအား (675t 9M 2026 pace) နှင့် တရုတ်အာမခံကုမ္ပဏီ ဥပဒေပြင်ဆင်ချက်တို့က အောက်ခြေကို ထိန်းပေးထားခြင်း။</li>
+          </ul>
+        </article>
+
+        <!-- Bearish -->
+        <article class="scenario-card" id="card-bear">
+          <div class="coord-row" style="justify-content: space-between;">
+            <span class="badge badge-error">BEARISH SCENARIO</span>
+            <span class="coord-label">WGC -10% TO -15%</span>
+          </div>
+          <h3 class="driver-title">Inflation မကျဘဲ Fed အတိုးနှုန်း 5% ကျော်မှု</h3>
+          <p class="scenario-price">$3,100 – $3,500 /oz</p>
+          <p class="stat-note">WGC Bear (-10% to -15% = ~$3,100–$3,285), State Street Bear 25% Prob ($3,250–$4,000), RiddiSiddhi Support ($3,500 / $3,425)</p>
+          <ul class="scenario-list">
+            <li><strong>Macro Trigger:</strong> PCE Inflation 3.5%–3.8% တွင် ခိုင်မာစွာ တန့်နေခြင်း (သို့) အရှေ့အလယ်ပိုင်းပဋိပက္ခကြောင့် ရေနံဈေးတက်ပြီး ငွေကြေးဖောင်းပွမှု ပြန်မြင့်တက်ခြင်း။</li>
+            <li><strong>Rates &amp; USD:</strong> FOMC Hawkish အဖွဲ့ဝင် ၈ ဦး ခန့်မှန်းသကဲ့သို့ ၂၀၂၇ တွင် အတိုးနှုန်း ၃ ကြိမ်တိုး၍ 4.75%–5.00%+ ထိ ရောက်ပြီး 10Y Yield 5%–6% ကြား တည်ရှိခြင်း။</li>
+            <li><strong>Flows:</strong> AI Productivity Boom ကြောင့် DXY ဆက်တက်ကာ Western ETF များမှ ၂၀၂၆ နိုဝင်ဘာ (-$1.6B) ကဲ့သို့ ငွေထုတ်ယူမှု ဆက်ဖြစ်ခြင်း။</li>
+          </ul>
+        </article>
+      </div>
+
+      <!-- Dynamic Scenario Deep Dive Box -->
+      <div class="scenario-detail-panel" id="scenario-detail-box">
+        <div class="coord-label" id="scenario-detail-kicker">SCENARIO SYNTHESIS · 2026 VS. 2027</div>
+        <h3 class="driver-title" id="scenario-detail-title">၂၀၂၆ ခုနှစ် ကျဆင်းမှုမှ ၂၀၂၇ ခုနှစ်သို့ ကူးပြောင်းပုံ နှိုင်းယှဉ်ချက်</h3>
+        <p class="ce-text" id="scenario-detail-body">
+          ၁၉၇၁ ခုနှစ်နောက်ပိုင်း ရွှေဈေး ၃၀% ကျော် ကျဆင်းဖူးသည့် အကြိမ်ရေမှာ ၃ ကြိမ်သာ ရှိခဲ့ပြီး (၂၀၂၆ ဇန်နဝါရီ $5,500–$5,600 မှ ~35% ကျဆင်းမှု မပါဝင်သေး)၊ ၁၉၉၀ ပြည့်လွန်နှစ်များအလယ်ပိုင်းနောက်ပိုင်း ၂ နှစ်ဆက်တိုက် အရှုံးပြခဲ့ဖူးခြင်း မရှိပေ (WGC)။ ထို့ကြောင့် ၂၀၂၇ တွင် ဈေးကွက်သည် "Peak Hawkishness" ကို ကျော်လွန်နိုင်မည်လားဆိုသည့်အပေါ် ဘဏ်များ၏ ခန့်မှန်းချက်များ ကွဲပြားနေခြင်းဖြစ်သည်။
+        </p>
+      </div>
+
+      <!-- 10+ Institutional Forecasts Comparison Chart + Filterable Table -->
+      <div class="panel">
+        <div class="table-controls" style="margin-bottom: var(--space-md);">
+          <div>
+            <div class="coord-label">11 INSTITUTIONAL VIEWPOINTS · FORECAST DISPERSION</div>
+            <h3 class="driver-title" style="margin-top: var(--space-xs);">သုတေသနအဖွဲ့အစည်း ၁၀+ ခု၏ ၂၀၂၇ ရွှေဈေး ခန့်မှန်းချက် ကွာဟမှု</h3>
+          </div>
+          <div class="preset-row" role="group" aria-label="Filter Forecast Institutions">
+            <button type="button" class="btn btn-active" id="filter-all" onclick="filterForecasts('all')">အားလုံး (11)</button>
+            <button type="button" class="btn" id="filter-bull" onclick="filterForecasts('bull')">Bullish (&ge;$4,650)</button>
+            <button type="button" class="btn" id="filter-mod" onclick="filterForecasts('mod')">Moderate ($4,100–$4,500)</button>
+            <button type="button" class="btn" id="filter-cautious" onclick="filterForecasts('cautious')">Baseline / Stale Anchor</button>
+          </div>
+        </div>
+
+        <div class="observation-well" style="margin-bottom: var(--space-lg);">
+          <div class="chart-box-tall">
+            <canvas id="forecastsChart" aria-label="2027 Gold Price Forecasts Across 11 Institutional Sources"></canvas>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Institution / Source</th>
+                <th>Forecast Date</th>
+                <th class="num">2027 Target / Avg</th>
+                <th>Forecast Type &amp; Range</th>
+                <th>Key Underlying Assumption</th>
+              </tr>
+            </thead>
+            <tbody id="forecast-table-body">
+            </tbody>
+          </table>
+        </div>
+        <p class="stat-note" style="margin-top: var(--space-sm);">
+          Sources: Mint / BBN Times survey (Dec 23, 2026), World Gold Council (Dec 10, 2026), State Street (Dec 17, 2026), ING (Dec 21, 2026), J.P. Morgan Global Research (Jun 9 &amp; Dec 7, 2026), RiddiSiddhi Bullions (Dec 24, 2026).
+        </p>
+      </div>
+    </section>
+
+    <!-- MODULE 3: SOURCE SYNTHESIS & CONFLICTS -->
+    <section id="module-3" class="module-section">
+      <div class="section-header">
+        <span class="coord-label">MODULE 03 · CRITICAL SOURCE SYNTHESIS</span>
+        <h2 class="section-heading">အစီရင်ခံစာများကြား ယူဆချက် မတူညီမှုများကို Macro Context, Liquidity နှင့် Geopolitics ဖြင့် စိစစ်နည်း</h2>
+        <p class="section-lede">
+          လက်တွေ့ဈေးကွက်တွင် သတင်းနှင့် သုတေသနအစီရင်ခံစာများသည် တစ်ခုနှင့်တစ်ခု ဆန့်ကျင်ဘက် ဖြစ်နေတတ်သည်။ Market Analyst တစ်ဦးအနေဖြင့် ခေါင်းစဉ် (Headline) တစ်ခုတည်းကို မယုံဘဲ အောက်ပါ စိစစ်ရေးမူဘောင် ၃ ခုဖြင့် ချိန်ထိုးသုံးသပ်ရမည်။
+        </p>
+      </div>
+
+      <div class="conflict-grid">
+        <!-- 1. Macro Context -->
+        <article class="conflict-card">
+          <div class="coord-row" style="justify-content: space-between;">
+            <span class="badge badge-brass">LENS 01 · MACRO CONTEXT &amp; TIMING LAG</span>
+            <span class="coord-label">DATE, DEFINITION &amp; FED PATH CHECK</span>
+          </div>
+          <h3 class="driver-title">မက်ခရိုအခြေအနေ၊ ရက်စွဲနှင့် Fed ခန့်မှန်းချက် ကွဲလွဲမှုများ</h3>
+          <div class="conflict-columns">
+            <div class="conflict-box">
+              <div class="coord-label" style="color: var(--error); margin-bottom: var(--space-xs);">ကွဲလွဲနေသော အချက်များ (THE CONFLICT)</div>
+              <p class="ce-text">
+                ၁။ <strong>J.P. Morgan (June 9, 2026)</strong> က ၂၀၂၇ နှစ်ကုန် ရွှေဈေး $6,300/oz ($6,263 avg) ဟု ခန့်မှန်းခဲ့သော်လည်း <strong>J.P. Morgan (Dec 7, 2026)</strong> တွင် $4,100 avg ($4,500 Q4) သို့ လျှော့ချခဲ့သည်။<br>
+                ၂။ <strong>ING (Dec 21, 2026)</strong> က ၂၀၂၇ ဇန်နဝါရီတွင် ၁ ကြိမ်တိုးပြီး Q4 တွင် ပြန်လျှော့မည်ဟု ယူဆသော်လည်း <strong>Fed Dec 9 Dot Plot</strong> က ၂၀၂၇ တွင် ၂ ကြိမ်တိုးပြီး ၂၀၂၈ မှ လျှော့မည်ဟု ပြသနေသည်။
+              </p>
+            </div>
+            <div class="synthesis-box">
+              <div class="coord-label" style="margin-bottom: var(--space-xs);">စိစစ်သုံးသပ်နည်း (HOW TO SYNTHESIZE)</div>
+              <p class="ce-text">
+                အစီရင်ခံစာတိုင်းတွင် <strong>(က) ထုတ်ပြန်သည့် ရက်စွဲ</strong> (Fed စက်တင်ဘာ/ဒီဇင်ဘာ အတိုးနှုန်းတိုးမှု မတိုင်မီလား၊ နောက်ပိုင်းလား)၊ <strong>(ခ) Target vs. Annual Average</strong> ကွာခြားချက် နှင့် <strong>(ဂ) Macro Cutoff</strong> တို့ကို စစ်ဆေးပါ။ ING ၏ $4,500 ခန့်မှန်းချက်သည် "အလုပ်သမားဈေးကွက် (-6,000 payrolls) အားနည်း၍ Fed စောစီးစွာ Pivot လုပ်မည်" ဟူသော Bet ဖြစ်ပြီး Dot Plot နှင့် မတူညီကြောင်း ကိုယ်တိုင်သိထားရမည်။
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. Liquidity & Hidden Demand -->
+        <article class="conflict-card">
+          <div class="coord-row" style="justify-content: space-between;">
+            <span class="badge">LENS 02 · LIQUIDITY, FLOWS &amp; UNREPORTED DEMAND</span>
+            <span class="coord-label">SURFACE DATA VS. OTC &amp; REGIONAL FLOWS</span>
+          </div>
+          <h3 class="driver-title">ငွေဖြစ်လွယ်မှု (Liquidity) နှင့် မမြင်သာသော ဗဟိုဘဏ်/ETF စီးဆင်းမှုများ</h3>
+          <div class="conflict-columns">
+            <div class="conflict-box">
+              <div class="coord-label" style="color: var(--error); margin-bottom: var(--space-xs);">ကွဲလွဲနေသော အချက်များ (THE CONFLICT)</div>
+              <p class="ce-text">
+                IMF သို့ တရားဝင်အစီရင်ခံသော Q1 2026 ဗဟိုဘဏ်ဝယ်ယူမှုမှာ 16t သာရှိပြီး (129t ရောင်းချမှု — Türkiye 60t, RBA 36t ပါဝင်)၊ Q3 လက်ဝတ်ရတနာ -17%၊ Bar/Coin -19% နှင့် နိုဝင်ဘာ ETF -$1.6B ငွေထွက်မှုတို့ ရှိခဲ့သည်။ သို့သော် WGC နှင့် State Street က ၂၀၂၆ ETF စီးဝင်မှု ~$40B–$41B နှင့် 9M ဗဟိုဘဏ်ဝယ်လိုအား 675t ခိုင်မာနေသည်ဟု ဆိုသည်။
+              </p>
+            </div>
+            <div class="synthesis-box">
+              <div class="coord-label" style="margin-bottom: var(--space-xs);">စိစစ်သုံးသပ်နည်း (HOW TO SYNTHESIZE)</div>
+              <p class="ce-text">
+                တရားဝင် IMF စာရင်းတစ်ခုတည်းကိုသာ ကြည့်ပါက မှားယွင်းနိုင်သည်။ WGC သည် London OTC နှင့် Swiss Refinery ကုန်သွယ်မှုများမှတစ်ဆင့် Q1 တွင် မမြင်သာသော ဝယ်ယူမှုအပါအဝင် 244t ရှိကြောင်း (တရုတ် Q1 တင်သွင်းမှု 317t) ဖော်ထုတ်နိုင်ခဲ့သည်။ ထို့အတူ AI Hyperscaler များ၏ $700B+ Capex က Liquidity ကို ယှဉ်ပြိုင်ဆွဲယူသော်လည်း AI Hardware ကြောင့် Tech Gold ဝယ်လိုအား +3% တက်ခြင်း၊ ဥရောပ/အာရှ ETF စီးဝင်မှုက US ETF ထွက်မှုကို ချေဖျက်ပေးခြင်းတို့ကို တွဲဖက်ကြည့်ရမည်။
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. Geopolitics & Cross-Market Spillovers -->
+        <article class="conflict-card">
+          <div class="coord-row" style="justify-content: space-between;">
+            <span class="badge badge-warning">LENS 03 · GEOPOLITICS &amp; OIL-YIELD SPILLOVER</span>
+            <span class="coord-label">FIRST-ORDER SAFE HAVEN VS. SECOND-ORDER INFLATION</span>
+          </div>
+          <h3 class="driver-title">ပထဝီနိုင်ငံရေး (Geopolitics) နှင့် ရေနံ/ငွေတိုက်စာချုပ် ဆက်စပ်သက်ရောက်မှု</h3>
+          <div class="conflict-columns">
+            <div class="conflict-box">
+              <div class="coord-label" style="color: var(--error); margin-bottom: var(--space-xs);">ကွဲလွဲနေသော အချက်များ (THE CONFLICT)</div>
+              <p class="ce-text">
+                ပုံမှန်အားဖြင့် စစ်ရေးတင်းမာမှု = Safe Haven = ရွှေဈေးတက် ဟု ယူဆကြသည်။ သို့သော် ၂၀၂၆ တွင် Brent ရေနံ +3% တက်ချိန်၌ ရွှေဈေးကျဆင်းခဲ့ပြီး၊ ဒီဇင်ဘာ ၂၄ တွင် သမ္မတ Donald Trump က အီရန်ကို ချက်ချင်းစစ်ရေးတိုက်ခိုက်မှု မလုပ်ဟု ပြောကြား၍ ရေနံဈေးကျဆင်းချိန်တွင်မူ ရွှေဈေးအတွက် ဖိအားလျော့နည်းနိုင်သည်ဟု သုံးသပ်သူအချို့က ဆိုကြသည်။
+              </p>
+            </div>
+            <div class="synthesis-box">
+              <div class="coord-label" style="margin-bottom: var(--space-xs);">စိစစ်သုံးသပ်နည်း (HOW TO SYNTHESIZE)</div>
+              <p class="ce-text">
+                ပထဝီနိုင်ငံရေးကို <strong>(၁) First-Order Safe-Haven</strong> (GPR +50 pts = +10% ရွှေဈေး) နှင့် <strong>(၂) Second-Order Energy-Inflation</strong> (ရေနံဈေးတက် → ငွေကြေးဖောင်းပွမှု → Treasury Yield တက် → Fed Hawkish → ရွှေဈေးကျ) ဟု ၂ ပိုင်းခွဲမြင်ရမည်။ ၂၀၂၆ တွင် Bond Market သည် Inflation/Fed ကို ပိုကြောက်နေသဖြင့် ရေနံဈေးကျ၍ Yield လျော့ခြင်းက ရွှေကို ရေတိုသက်သာရာရစေသည်။ တစ်ဖက်တွင် အိန္ဒိယ၏ ရွှေတင်သွင်းမှု ထိန်းချုပ်ရေးမူဝါဒ (~800t ဈေးကွက်) နှင့် တရုတ်အာမခံကုမ္ပဏီ ဥပဒေ (1%–5% AUM) တို့ကဲ့သို့ နိုင်ငံအလိုက် Policy Shift များကိုလည်း ထည့်သွင်းစိစစ်ရမည်။
+              </p>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Interactive Conflict Detective -->
+      <div class="detective-panel">
+        <div class="coord-label">INTERACTIVE CASE STUDY · REAL DEC 23–24, 2026 HEADLINE PARADOX</div>
+        <h3 class="driver-title">လက်တွေ့သတင်းခေါင်းစဉ် စိစစ်ခြင်း (Source Conflict Detective)</h3>
+        <p class="stat-note">
+          အောက်ပါ ၂၀၂၆ ဒီဇင်ဘာ ၂၃–၂၄ ရက်စွဲပါ တကယ့်ဈေးကွက်ဖြစ်ရပ် ၃ ခုမှ တစ်ခုကို ရွေးချယ်ပြီး "အဘယ်ကြောင့် ထိုသို့ဖြစ်ရသနည်း" ဟူသော Synthesis ကို စစ်ဆေးကြည့်ပါ။
+        </p>
+
+        <div class="preset-row">
+          <button type="button" class="btn btn-active" id="case-btn-1" onclick="selectConflictCase(1)">ဖြစ်ရပ် ၁ — Hot PCE (3.8%) ဖြစ်သော်လည်း ရွှေ +0.4% တက်ခြင်း</button>
+          <button type="button" class="btn" id="case-btn-2" onclick="selectConflictCase(2)">ဖြစ်ရပ် ၂ — ရွှေဈေး -16.4% ကျချိန်တွင် ငွေ (Silver) -41% ကျဆင်းခြင်း</button>
+          <button type="button" class="btn" id="case-btn-3" onclick="selectConflictCase(3)">ဖြစ်ရပ် ၃ — Asia ချိန်တွင် ဈေးတက်ပြီး US ချိန်တွင် ပြန်ကျခြင်း</button>
+        </div>
+
+        <div class="observation-well" id="conflict-case-output">
+          <div class="coord-label" id="case-kicker">CASE 01 · SEEKING ALPHA (DEC 23, 2026)</div>
+          <h4 class="driver-title" id="case-title" style="margin: var(--space-xs) 0;">Headline: "Gold ticks higher (+0.4% to $3,602.60) despite stronger-than-expected PCE inflation (3.8% vs 3.7% est.)"</h4>
+          <p class="ce-text" id="case-explanation">
+            <strong>ပေါ်လွင်သော Paradox:</strong> Inflation ပူပြင်းပါက Fed အတိုးနှုန်းတိုးမည်စိုး၍ ရွှေကျရမည်ဖြစ်သော်လည်း ဒီဇင်ဘာ ၂၃ တွင် ရွှေဈေး ၃ ရက်ဆက်အရှုံးကို ရပ်တန့်ပြီး +0.4% ပြန်တက်ခဲ့သည်။<br>
+            <strong>Synthesis:</strong> ထိုနေ့တစ်ပြိုင်နက်တည်း ထွက်ပေါ်ခဲ့သော US Durable Goods Orders မှာ -1.6% (Core -0.2%) ဖြင့် ခန့်မှန်းချက်ထက် များစွာကျဆင်းခဲ့ခြင်း၊ ရေနံဈေးကျဆင်းမှုက Yield ဖိအားကို လျော့စေနိုင်ခြင်း နှင့် Holiday-thinned trading (ကုန်သွယ်မှုပါးလျားချိန်) တွင် Short-covering ဝင်လာခြင်းတို့ကြောင့် ဖြစ်သည်။
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDENT TAKEAWAY & SELF-CHECK -->
+    <section id="takeaways-quiz" class="module-section">
+      <div class="section-header">
+        <span class="coord-label">MODULE 04 · STUDENT TAKEAWAYS, RISK DISCIPLINE &amp; SELF-CHECK</span>
+        <h2 class="section-heading">သင်တန်းသားများ မှတ်သားရန် အချက် ၃ ချက်၊ Risk Management နှင့် မိမိကိုယ်ကို စစ်ဆေးခြင်း</h2>
+      </div>
+
+      <!-- 3 Key Takeaways -->
+      <div class="takeaways-grid">
+        <article class="panel">
+          <div class="takeaway-num">01</div>
+          <h3 class="driver-title" style="margin-bottom: var(--space-xs);">ရေတိုတွင် Yield/USD က ထိန်းချုပ်ပြီး ရေရှည်တွင် Structural Demand က Floor ခံပေးသည်</h3>
+          <p class="ce-text">
+            Fed Dot Plot (4.625%) နှင့် US 10Y Treasury Yield (5% ဝန်းကျင်) တို့က ရေတိုရွှေဈေးကို ကန့်သတ်ထားသော်လည်း Emerging Market ဗဟိုဘဏ်များ၏ ဝယ်လိုအား (ရေရှည် 3,900t–10,000t လိုအပ်ချက်) နှင့် အာရှ/ဥရောပ ETF ဝယ်လိုအားတို့က $3,425–$3,500/oz ဝန်းကျင်တွင် ခိုင်မာသော ဈေးအောက်ခြေ ဖန်တီးပေးထားသည်။
+          </p>
+        </article>
+
+        <article class="panel">
+          <div class="takeaway-num">02</div>
+          <h3 class="driver-title" style="margin-bottom: var(--space-xs);">ခန့်မှန်းချက်များကို ရက်စွဲ၊ Average/Target နှင့် Fed Assumption တွဲဖက်စစ်ဆေးပါ</h3>
+          <p class="ce-text">
+            ၂၀၂၇ ရွှေဈေး ခန့်မှန်းချက်များသည် $3,650 (WGC baseline) မှ $5,000+ (UBS/Morgan Stanley) အထိ ကွာဟနေသည်။ အစီရင်ခံစာတစ်ခုကို ဖတ်တိုင်း ၎င်းသည် Annual Average လား End-2027 Target လား၊ မည်သည့်ရက်စွဲက ထုတ်ခဲ့သနည်း၊ Fed အတိုးနှုန်းမည်သို့ ယူဆထားသနည်းဆိုသည်ကို အမြဲစစ်ဆေးပါ။
+          </p>
+        </article>
+
+        <article class="panel">
+          <div class="takeaway-num">03</div>
+          <h3 class="driver-title" style="margin-bottom: var(--space-xs);">Rate Cut ကို မစောင့်ဘဲ "Peak Hawkishness" နှင့် ဈေးကွက်တွက်ချက်မှု အပြောင်းအလဲကို စောင့်ကြည့်ပါ</h3>
+          <p class="ce-text">
+            State Street ထောက်ပြသကဲ့သို့ ရွှေဈေးပြန်တက်ရန် Fed က အတိုးနှုန်း တကယ်လျှော့ချချိန်အထိ စောင့်ရန်မလိုဘဲ "အတိုးနှုန်းတိုးမြှင့်မှု အမြင့်ဆုံးအဆင့် ရောက်ရှိပြီး နောက်တစ်ဆင့် လျှော့ချတော့မည်" ဟု Yield Curve တွင် စတင်ဈေးဖြတ်လာချိန်၌ ဦးတည်ချက် ပြောင်းလဲတတ်သည်။
+          </p>
+        </article>
+      </div>
+
+      <!-- Risk Management / Position Sizing Warning -->
+      <div class="risk-callout">
+        <div class="coord-row" style="justify-content: space-between;">
+          <span class="badge badge-warning">RISK MANAGEMENT &amp; POSITION SIZING WARNING</span>
+          <span class="coord-label">2026 VOLATILITY: 29% · MAX DRAWDOWN: ~35%</span>
+        </div>
+        <h3 class="driver-title">High-Volatility ဈေးကွက်အတွင်း အရင်းအနှီး ထိန်းသိမ်းရေး စည်းကမ်းချက်များ</h3>
+        <p class="ce-text">
+          ၂၀၂၆ ခုနှစ်တွင် ရွှေ၏ Realized Volatility သည် <strong>29%</strong> အထိ မြင့်တက်ခဲ့ပြီး (၂၀၀၈ ဘဏ္ဍာရေးအကျပ်အတည်း စံချိန် 31% နီးပါး)၊ ဇန်နဝါရီ $5,500–$5,600/oz မှ နိုဝင်ဘာ $3,466–$3,500/oz သို့ <strong>~35% Drawdown</strong> ဖြစ်ပွားခဲ့သည်။ ထို့ပြင် ဒီဇင်ဘာ နှစ်ကုန် Holiday-thinned trading နှင့် ဇန်နဝါရီ ၂၇, ၂၀၂၇ FOMC ဆုံးဖြတ်ချက်ကဲ့သို့ အဓိက Event များတွင် ဈေးနှုန်းအတက်အကျ ရုတ်တရက် ပြင်းထန်တတ်သည်။
+        </p>
+        <ul class="scenario-list">
+          <li><strong>Volatility-Adjusted Position Sizing:</strong> Volatility မြင့်ချိန် (29%) တွင် Leverage လွန်ကဲစွာ အသုံးမပြုဘဲ Trade တစ်ခုလျှင် စုစုပေါင်း Account Equity ၏ <strong>1%–2%</strong> ထက် မပိုသော Risk ဖြင့်သာ Position Size တွက်ချက်ပါ။</li>
+          <li><strong>Clear Invalidation Levels:</strong> Technical &amp; Fundamental Support ဖြစ်သော $3,500 နှင့် $3,425/oz ဇုန်များ (သို့မဟုတ် Fed Dot Plot 4.875%+ Hawkish Shift) ပေါ်မူတည်၍ Stop-Loss / Risk Limit ကို ကြိုတင်သတ်မှတ်ထားပါ။</li>
+          <li><strong>Strategic Allocation Perspective:</strong> ရေရှည်ရင်းနှီးမြှုပ်နှံမှု Portfolio တွင် Diversification အတွက် Strategic Gold Allocation (State Street အကြံပြု 3%–10%) အဖြစ်သာ ခွဲဝေထိန်းညှိသင့်ပြီး All-in ပြုလုပ်ခြင်းကို ရှောင်ကြဉ်ပါ။</li>
+        </ul>
+      </div>
+
+      <!-- Self-Check Quiz -->
+      <div class="panel">
+        <div class="quiz-header-bar">
+          <div>
+            <div class="coord-label">INTERACTIVE SELF-CHECK · 5 DIAGNOSTIC QUESTIONS</div>
+            <h3 class="driver-title" style="margin-top: var(--space-xs);">မိမိကိုယ်ကို နားလည်မှု စစ်ဆေးခြင်း (Self-Check Quiz)</h3>
+          </div>
+          <div class="coord-row">
+            <span class="badge badge-brass" id="quiz-score-badge">Score: 0 / 5</span>
+            <span class="save-status" id="save-status-text"></span>
+            <button type="button" class="btn" id="quiz-reset-btn" onclick="handleQuizReset(this)">Quiz ပြန်စရန် (Reset)</button>
+          </div>
+        </div>
+
+        <div class="quiz-container" id="quiz-container" style="margin-top: var(--space-lg);"></div>
+      </div>
+    </section>
+
+    <!-- DISCLAIMER & SOURCES -->
+    <footer id="disclaimer" class="disclaimer-box">
+      <div class="coord-row" style="justify-content: space-between;">
+        <span class="badge">EDUCATIONAL DISCLAIMER</span>
+        <span class="coord-label">PREPARED BY SAYAR KYAW ZIN TUN (KYAW ZIN / MARKET ANALYST)</span>
+      </div>
+      <p style="margin: 0; color: var(--on-surface);">
+        <strong>သတိပြုရန် (Disclaimer):</strong> ဤဝဘ်စာမျက်နှာပါ အကြောင်းအရာများ၊ ဇယားများ၊ Simulator တွက်ချက်မှုများနှင့် ဈေးကွက်သုံးသပ်ချက်များအားလုံးသည် <strong>သင်တန်းသားများအတွက် ပညာရေးရည်ရွယ်ချက် (Educational Purposes Only)</strong> သီးသန့်သာ ဖြစ်ပါသည်။ မည်သည့် ငွေကြေး၊ ရွှေ၊ သတ္တု (သို့မဟုတ်) ဘဏ္ဍာရေးဆိုင်ရာ ရင်းနှီးမြှုပ်နှံမှုကိုမျှ ဝယ်ယူရန်/ရောင်းချရန် အကြံပြုခြင်း <strong>(Financial or Investment Advice) လုံးဝမဟုတ်ပါ</strong>။ ဈေးကွက်အတွင်း ဝင်ရောက်ကုန်သွယ်ခြင်း (Trading/Investing) တွင် ဆုံးရှုံးနိုင်ခြေ (Risk of Loss) ရှိသဖြင့် မိမိ၏ ကိုယ်ပိုင်သုတေသန၊ ငွေကြေးစီမံခန့်ခွဲမှုနှင့် လိုင်စင်ရ ဘဏ္ဍာရေးအကြံပေးများ၏ လမ်းညွှန်မှုအပေါ် အခြေခံ၍ ကိုယ်တိုင်ဆုံးဖြတ်ရန် ဖြစ်ပါသည်။
+      </p>
+      <p style="margin: 0;">
+        <strong>Sources Grounding (2026–2027 Market Data):</strong> World Gold Council ("Gold Outlook 2027: Navigating the bends", Dec 10, 2026) · J.P. Morgan Global Research (Jun 9 &amp; Dec 7, 2026) · State Street Investment Management / Kitco News (Dec 17, 2026) · ING / InvestingLive (Dec 21, 2026) · Mint / BBN Times Institutional Forecast Survey (UBS, Morgan Stanley, HSBC, Goldman Sachs, Bank of America, Citi, World Bank — Dec 23, 2026) · Federal Reserve FOMC &amp; SEP Dot Plot / BeInCrypto (Dec 9–10, 2026) · Seeking Alpha / TradingView News (Dec 23, 2026) · Moneycontrol / TradingView Commodity Corner (Dec 23–24, 2026) · RiddiSiddhi Bullions Ltd Market Note (Dec 24, 2026) · MarketPulse by OANDA Group (Dec 23, 2026).
+      </p>
+    </footer>
+
+  </main>
+
+  <api-shim></api-shim>
+
+  <script>
+    /* =========================================================================
+       DATA DEFINITIONS (Using backtick template literals per Defensive JS)
+       ========================================================================= */
+
+    const FORECAST_DATA = [
+      {
+        institution: `UBS`,
+        date: `1 Dec 2026`,
+        value: 5000,
+        minRange: 4600,
+        maxRange: 5000,
+        category: `bull`,
+        typeLabel: `End-2027 Target ($4,600 avg)`,
+        assumption: `Fed tightening cycle peaking; lower real yields & strong investment recovery in 2027.`
+      },
+      {
+        institution: `Morgan Stanley`,
+        date: `18 Nov 2026`,
+        value: 5050,
+        minRange: 5000,
+        maxRange: 5200,
+        category: `bull`,
+        typeLabel: `H2 2027 Outlook (Above $5,000)`,
+        assumption: `Dollar moderation and safe-haven/central bank diversification driving H2 breakout.`
+      },
+      {
+        institution: `HSBC`,
+        date: `Dec 2026`,
+        value: 4825,
+        minRange: 4300,
+        maxRange: 5300,
+        category: `bull`,
+        typeLabel: `2027 Average (Range $4,300–$5,300)`,
+        assumption: `Wide trading band reflecting geopolitical risks vs high bond yields.`
+      },
+      {
+        institution: `State Street (Base 65%)`,
+        date: `17 Dec 2026`,
+        value: 4750,
+        minRange: 4500,
+        maxRange: 5000,
+        category: `bull`,
+        typeLabel: `H2 2027 Target ($3,500–$4k+ early)`,
+        assumption: `Peak Fed hawkishness in winter; market prices cuts mid-2027; 876t CB buying.`
+      },
+      {
+        institution: `Goldman Sachs`,
+        date: `17 Nov 2026`,
+        value: 4650,
+        minRange: 4650,
+        maxRange: 4650,
+        category: `bull`,
+        typeLabel: `End-2027 Target`,
+        assumption: `Gradual monetary easing and resilient central bank/structural demand.`
+      },
+      {
+        institution: `Bank of America`,
+        date: `3 Dec 2026`,
+        value: 4438,
+        minRange: 4438,
+        maxRange: 5000,
+        category: `mod`,
+        typeLabel: `2027 Average (Upside $5,000)`,
+        assumption: `Rebound to $5,000 possible if Western investment/ETF demand strengthens.`
+      },
+      {
+        institution: `Citi`,
+        date: `3 Dec 2026`,
+        value: 4275,
+        minRange: 4275,
+        maxRange: 4500,
+        category: `mod`,
+        typeLabel: `2027 Average ($4,500 in H2)`,
+        assumption: `Early-year rate pressure followed by H2 recovery toward $4,500/oz.`
+      },
+      {
+        institution: `World Bank`,
+        date: `28 Oct 2026`,
+        value: 4250,
+        minRange: 4250,
+        maxRange: 4250,
+        category: `mod`,
+        typeLabel: `2027 Average`,
+        assumption: `Elevated geopolitical baseline and moderate global growth cooling.`
+      },
+      {
+        institution: `ING`,
+        date: `21 Dec 2026`,
+        value: 4200,
+        minRange: 3900,
+        maxRange: 4500,
+        category: `mod`,
+        typeLabel: `2027 Avg ($4,500 Q4 / $3,900 Q1)`,
+        assumption: `Expects 1 final Jan 2027 hike, then Q4 Fed rate cut & ETF inflows.`
+      },
+      {
+        institution: `J.P. Morgan (Dec Update)`,
+        date: `7 Dec 2026`,
+        value: 4100,
+        minRange: 4100,
+        maxRange: 4500,
+        category: `mod`,
+        typeLabel: `2027 Average (~$4,500 by Q4)`,
+        assumption: `Cautious near-term view due to Fed hiking cycle; sharply cut from June call.`
+      },
+      {
+        institution: `World Gold Council (Base)`,
+        date: `10 Dec 2026`,
+        value: 3648,
+        minRange: 3465,
+        maxRange: 3830,
+        category: `cautious`,
+        typeLabel: `Rangebound ±5% (if macro holds)`,
+        assumption: `Fed funds 4.5%–4.75%, 10Y UST 4.75%–5%, USD -1.5%; ±10–20% on shocks.`
+      },
+      {
+        institution: `J.P. Morgan (June Archive)`,
+        date: `9 Jun 2026`,
+        value: 6263,
+        minRange: 6000,
+        maxRange: 6300,
+        category: `cautious`,
+        typeLabel: `Pre-Correction Archive ($6,300 end-27)`,
+        assumption: `Issued BEFORE H2 2026 Fed Sep/Dec hikes & -16% selloff (Stale Anchor example).`
+      }
+    ];
+
+    const SCENARIO_DETAILS = {
+      all: {
+        kicker: `SCENARIO SYNTHESIS · 2026 VS. 2027`,
+        title: `၂၀၂၆ ခုနှစ် ကျဆင်းမှုမှ ၂၀၂၇ ခုနှစ်သို့ ကူးပြောင်းပုံ နှိုင်းယှဉ်ချက်`,
+        body: `၁၉၇၁ ခုနှစ်နောက်ပိုင်း ရွှေဈေး ၃၀% ကျော် ကျဆင်းဖူးသည့် အကြိမ်ရေမှာ ၃ ကြိမ်သာ ရှိခဲ့ပြီး (၂၀၂၆ ဇန်နဝါရီ $5,500–$5,600 မှ ~35% ကျဆင်းမှု မပါဝင်သေး)၊ ၁၉၉၀ ပြည့်လွန်နှစ်များအလယ်ပိုင်းနောက်ပိုင်း ၂ နှစ်ဆက်တိုက် အရှုံးပြခဲ့ဖူးခြင်း မရှိပေ (WGC)။ ထို့ကြောင့် ၂၀၂၇ တွင် ဈေးကွက်သည် "Peak Hawkishness" ကို ကျော်လွန်နိုင်မည်လားဆိုသည့်အပေါ် ဘဏ်များ၏ ခန့်မှန်းချက်များ ကွဲပြားနေခြင်းဖြစ်သည်။`
+      },
+      bull: {
+        kicker: `BULLISH SCENARIO DEEP DIVE · UPSIDE CATALYSTS`,
+        title: `အတက်ဘက် အခြေအနေ ($4,500 – $5,500/oz) — စီးပွားရေးနှေးကွေးမှုနှင့် Fed Pivot`,
+        body: `၂၀၂၆ နိုဝင်ဘာတွင် Nonfarm Payrolls (-6,000) ကျဆင်းခြင်းနှင့် Durable Goods (-1.6%) ကျဆင်းခြင်းတို့သည် အမေရိကန်စီးပွားရေး အားနည်းစပြုသည့် လက္ခဏာများ ဖြစ်နိုင်သည်။ အကယ်၍ AI Capex ($700B+) ပြန်လျော့ကျ၍ စတော့ဈေးကွက် Correction ဖြစ်ပါက Fed သည် အတိုးနှုန်းလျှော့ချရန် ဖိအားပေးခံရပြီး 10Y Yield 75–200 bps ကျဆင်းကာ DXY အားပျော့လာမည်။ ထိုအခါ Western ETF များ (109t–437t) နှင့် ဗဟိုဘဏ်များ (876t ဝန်းကျင်) ဝယ်လိုအားပေါင်းစပ်ပြီး $5,000+ သို့ ပြန်တက်နိုင်သည်။`
+      },
+      base: {
+        kicker: `BASE CASE SCENARIO DEEP DIVE · A TALE OF TWO HALVES`,
+        title: `အခြေခံ မျှော်မှန်းချက် ($3,650 – $4,650/oz) — နှစ်ဆန်းငြိမ်သက်ပြီး H2 ပြန်တက်ခြင်း`,
+        body: `WGC ၏ တွက်ချက်မှုအရ လက်ရှိ Consensus (Fed 4.5%–4.75%, 10Y UST 4.75%–5.00%, USD -1.5%) မပြောင်းလဲပါက ရွှေဈေးသည် $3,648/oz ±5% အတွင်း ငြိမ်သက်နေနိုင်သည်။ သို့သော် ING, Citi, BofA, Goldman နှင့် State Street (65% probability) တို့က Q1 2027 တွင် $3,500–$4,000 ဝန်းကျင်၌ Base တည်ဆောက်ပြီးနောက် H2 2027 တွင် ဈေးကွက်က Fed Rate Cut ကို စတင်တွက်ချက်လာခြင်း၊ တရုတ်နှင့် အိန္ဒိယ ရွှေဝယ်လက်များ ပြန်ဝင်လာခြင်းတို့ကြောင့် $4,200–$4,650/oz (သို့) $5,000 အနီးသို့ ပြန်လည်ဦးမော့လာမည်ဟု ခန့်မှန်းကြသည်။`
+      },
+      bear: {
+        kicker: `BEARISH SCENARIO DEEP DIVE · DOWNSIDE RISKS`,
+        title: `အကျဘက် အခြေအနေ ($3,100 – $3,500/oz) — Inflation ခိုင်မာပြီး Fed 5% ကျော်ခြင်း`,
+        body: `နိုဝင်ဘာ PCE (3.8%) နှင့် Core PCE (3.4%) ကဲ့သို့ ငွေကြေးဖောင်းပွမှု ခိုင်မာနေပြီး အရှေ့အလယ်ပိုင်းပဋိပက္ခကြောင့် ရေနံဈေးပြန်တက်ပါက FOMC အဖွဲ့ဝင် ၈ ဦး ခန့်မှန်းသည့်အတိုင်း ၂၀၂၇ တွင် အတိုးနှုန်း ၃ ကြိမ်တိုး၍ 4.75%–5.00%+ ထိ ရောက်သွားနိုင်သည်။ ထိုအခြေအနေတွင် USD ဆက်တက်ကာ WGC အဆိုအရ ရွှေဈေး 10%–15% (~$3,100–$3,285/oz) အထိ ထပ်ကျနိုင်သော်လည်း 10Y Yield 6% ကျော်ရန် ခဲယဉ်းခြင်းနှင့် Asia/Central Bank ဝယ်လိုအားကြောင့် $3,425–$3,500 ဝန်းကျင်တွင် အဓိက Support ရှိနေသည်။`
+      }
+    };
+
+    const CONFLICT_CASES = {
+      1: {
+        kicker: `CASE 01 · SEEKING ALPHA (DEC 23, 2026)`,
+        title: `Headline: "Gold ticks higher (+0.4% to $3,602.60) despite stronger-than-expected PCE inflation (3.8% vs 3.7% est.)"`,
+        explanation: `<strong>ပေါ်လွင်သော Paradox:</strong> Inflation ပူပြင်းပါက Fed အတိုးနှုန်းတိုးမည်စိုး၍ ရွှေကျရမည်ဖြစ်သော်လည်း ဒီဇင်ဘာ ၂၃ တွင် ရွှေဈေး ၃ ရက်ဆက်အရှုံးကို ရပ်တန့်ပြီး +0.4% ပြန်တက်ခဲ့သည်။<br><strong>Synthesis:</strong> ထိုနေ့တစ်ပြိုင်နက်တည်း ထွက်ပေါ်ခဲ့သော US Durable Goods Orders မှာ -1.6% (Core -0.2%) ဖြင့် ခန့်မှန်းချက်ထက် များစွာကျဆင်းခဲ့ခြင်း၊ ရေနံဈေးကျဆင်းမှုက Yield ဖိအားကို လျော့စေနိုင်ခြင်း နှင့် Holiday-thinned trading (ကုန်သွယ်မှုပါးလျားချိန်) တွင် Short-covering ဝင်လာခြင်းတို့ကြောင့် ဖြစ်သည်။`
+      },
+      2: {
+        kicker: `CASE 02 · ING & USA TODAY / COMEX DATA (DEC 21–24, 2026)`,
+        title: `Headline: "Gold is down ~16.4% YoY ($3,647), while Silver plunged -41% YoY ($42.52, -64% below peak) despite record-low COMEX inventories"`,
+        explanation: `<strong>ပေါ်လွင်သော Paradox:</strong> COMEX Silver inventories သည် ၂၀၂၃ နောက်ပိုင်း အနိမ့်ဆုံးဖြစ်နေသော်လည်း ငွေဈေးသည် ရွှေထက် ၂.၅ ဆနီးပါး ပိုမိုပြင်းထန်စွာ ကျဆင်းခဲ့သည်။<br><strong>Synthesis:</strong> ING ထောက်ပြသကဲ့သို့ ငွေ (Silver) တွင် ရွှေကဲ့သို့ <strong>Central Bank Structural Buying</strong> (675t–876t/yr) အထောက်အကူ မရှိဘဲ Investor Flows နှင့် Industrial/Liquidity ခံစားမှုအပေါ် ပိုမိုမှီခိုနေရသောကြောင့် Rate Hike Cycle အတွင်း ပိုမိုပြင်းထန်စွာ အတက်အကျဖြစ်ခြင်း (Higher Beta) ဖြစ်သည်။`
+      },
+      3: {
+        kicker: `CASE 03 · WORLD GOLD COUNCIL INTRADAY ATTRIBUTION (DEC 10, 2026)`,
+        title: `Headline: "Gold consistently finds support in early Asian trading hours, while largest pullbacks occur in US hours (often Fridays)"`,
+        explanation: `<strong>ပေါ်လွင်သော Paradox:</strong> တစ်နေ့တည်းအတွင်း ၂၄ နာရီပတ်လုံး အရောင်းအဝယ်လုပ်သော ကမ္ဘာ့ရွှေဈေးသည် အချိန်ဇုန်အလိုက် အပြုအမူ ကွဲပြားနေသည်။<br><strong>Synthesis:</strong> WGC ၏ 20-min tick data အရ Asian Session (23:00–08:00 NYT) တွင် တရုတ် (Shanghai 144t Nov withdrawals, 1,286t 9M consumer buying) နှင့် အာရှအတိုးနှုန်းနိမ့်မှုတို့ကြောင့် ဝယ်လိုအားခိုင်မာပြီး၊ US Session (13:00–22:00 NYT) တွင်မူ US Treasury Yield 5% နှင့် Fed Hawkish ဖိအားများကြောင့် Risk-off/Profit-taking များ ဖြစ်ပေါ်လေ့ရှိသည်။`
+      }
+    };
+
+    const QUIZ_QUESTIONS = [
+      {
+        id: `q1`,
+        prompt: `၁။ ၂၀၂၆ ဒီဇင်ဘာ ၉ ရက်နေ့ Fed FOMC Dot Plot တွင် ၂၀၂၇ နှစ်ကုန် အတိုးနှုန်း Median ခန့်မှန်းချက်သည် မည်သို့ ပြောင်းလဲသွားသနည်း?`,
+        options: [
+          `စက်တင်ဘာ 4.125% မှ 4.625% သို့ မြင့်တက်လာပြီး ၂၀၂၇ တွင် ၂ ကြိမ် (50 bps) ထပ်တိုးမည်ဟု ညွှန်ပြထားသည်။`,
+          `စက်တင်ဘာ 4.625% မှ 3.625% သို့ လျော့ကျသွားပြီး ၂၀၂၇ တွင် ၂ ကြိမ် လျှော့ချမည်ဟု ညွှန်ပြထားသည်။`,
+          `4.125% တွင်ပင် တည်ငြိမ်နေပြီး ၂၀၂၇ တစ်နှစ်လုံး Pause လုပ်မည်ဟု တညီတညွတ်တည်း ခန့်မှန်းထားသည်။`,
+          `၂၀၂၇ တွင် အတိုးနှုန်းကို 3.4% Neutral Rate သို့ ချက်ချင်းပြန်ချမည်ဟု ဖော်ပြထားသည်။`
+        ],
+        correctIndex: 0,
+        explanation: `မှန်ကန်ပါသည်။ ဒီဇင်ဘာ ၂၀၂၆ Dot Plot တွင် FOMC အဖွဲ့ဝင် ၁၈ ဦးအနက် ၁၇ ဦးက ၂၀၂၇ တွင် အတိုးနှုန်း ၂ ကြိမ်နှင့်အထက် တိုးရန် ခန့်မှန်းခဲ့ပြီး Median မှာ 4.125% မှ 4.625% သို့ မြင့်တက်ခဲ့ပါသည်။`
+      },
+      {
+        id: `q2`,
+        prompt: `၂။ World Gold Council (WGC) ၏ Historical Sensitivity Model အရ US 10-Year Treasury Yield သည် မျှော်မှန်းချက်ထက် +50 bps တည်ငြိမ်စွာ မြင့်တက်သွားပါက ရွှေဈေးအပေါ် မည်မျှ သက်ရောက်နိုင်သနည်း?`,
+        options: [
+          `ရွှေဈေး +10% ခန့် မြင့်တက်နိုင်သည်။`,
+          `ရွှေဈေး -10% ခန့် ကျဆင်းနိုင်သည်။`,
+          `ရွှေဈေး -1.5% သာ ကျဆင်းနိုင်သည်။`,
+          `ရွှေဈေးအပေါ် သက်ရောက်မှု မရှိပါ။`
+        ],
+        correctIndex: 1,
+        explanation: `မှန်ကန်ပါသည်။ WGC Model အရ 10Y US Treasury Yield +50 bps တက်တိုင်း ရွှေဈေး ၁၀% ခန့် ကျဆင်းနိုင်ပြီး၊ -50 bps ကျဆင်းတိုင်း ၁၀% ခန့် ပြန်တက်နိုင်ပါသည်။`
+      },
+      {
+        id: `q3`,
+        prompt: `၃။ ၂၀၂၆ Q1 တွင် IMF သို့ တရားဝင်အစီရင်ခံသော ဗဟိုဘဏ်ရွှေဝယ်ယူမှု (16t) နည်းပါးနေသော်လည်း WGC က အမှန်တကယ် ဝယ်ယူမှု 244t ထိ မြင့်တက်ခဲ့ကြောင်း မည်သည့်အချက်အလက်ဖြင့် ဖော်ထုတ်ခဲ့သနည်း?`,
+        options: [
+          `Bitcoin ETF စီးဆင်းမှုများကို တွက်ချက်ခြင်းဖြင့်`,
+          `COMEX Silver Inventories များကို စစ်ဆေးခြင်းဖြင့်`,
+          `London OTC ဈေးကွက်နှင့် Swiss Refineries ကုန်သွယ်မှုစီးဆင်းမှု (Unreported flows) များကို ခြေရာခံခြင်းဖြင့်`,
+          `အမေရိကန် Durable Goods Orders ကိန်းဂဏန်းများကို ကြည့်ခြင်းဖြင့်`
+        ],
+        correctIndex: 2,
+        explanation: `မှန်ကန်ပါသည်။ ဗဟိုဘဏ်များသည် IMF သို့ မဖြစ်မနေ အစီရင်ခံရန် မလိုအပ်သဖြင့် WGC သည် London OTC market နှင့် Swiss refineries များမှ ကုန်သွယ်မှုဒေတာများကို အသုံးပြု၍ မမြင်သာသော ဝယ်ယူမှု (Q1 တွင် 244t နှင့် တရုတ် Q1 တင်သွင်းမှု 317t) ကို ဖော်ထုတ်ခဲ့ခြင်း ဖြစ်သည်။`
+      },
+      {
+        id: `q4`,
+        prompt: `၄။ ၂၀၂၆ ဒီဇင်ဘာတွင် အရှေ့အလယ်ပိုင်းတင်းမာမှုကြောင့် ရေနံဈေး +3% တက်ချိန်၌ ရွှေဈေး ဖိအားခံရခြင်း (သို့) ရေနံဈေးပြန်ကျချိန်၌ ရွှေအတွက် သက်သာရာရနိုင်ခြင်းမှာ မည်သည့်ယန္တရားကြောင့်နည်း?`,
+        options: [
+          `ရေနံဈေးတက်ခြင်းက ငွေကြေးဖောင်းပွမှုနှင့် US Treasury Yields ကို မြင့်တက်စေပြီး Fed အတိုးနှုန်းတိုးမည့် စိုးရိမ်မှုကို အားကောင်းစေသောကြောင့် ဖြစ်သည်။`,
+          `ရေနံကုမ္ပဏီများက ရွှေကို တိုက်ရိုက်ရောင်းချလေ့ရှိသောကြောင့် ဖြစ်သည်။`,
+          `ရေနံဈေးကျလျှင် တရုတ်လက်ဝတ်ရတနာ ဝယ်လိုအား ချက်ချင်း ၅၀% တက်သောကြောင့် ဖြစ်သည်။`,
+          `ရေနံနှင့် ရွှေသည် အမြဲတမ်း ၁၀၀% ပြောင်းပြန်အချိုးကျသောကြောင့် ဖြစ်သည်။`
+        ],
+        correctIndex: 0,
+        explanation: `မှန်ကန်ပါသည်။ ၂၀၂၆ ကဲ့သို့ Inflation/Rate-sensitive ဈေးကွက်တွင် ရေနံဈေးတက်ခြင်း (Second-order inflation spillover) သည် ငွေတိုက်စာချုပ် Yield များနှင့် Fed Hawkish ဖိအားကို မြင့်တက်စေသဖြင့် ရေတိုတွင် ရွှေဈေးကို ဖိအားပေးတတ်ပါသည်။`
+      },
+      {
+        id: `q5`,
+        prompt: `၅။ ၂၀၂၆ ခုနှစ်တွင် ရွှေ၏ Realized Volatility သည် ၂၉% အထိ မြင့်တက်ပြီး ~၃၅% Drawdown ဖြစ်ပွားခဲ့ခြင်းအပေါ် အခြေခံ၍ သင်တန်းသားတစ်ဦးအနေဖြင့် မည်သည့် Risk Management ကို ဦးစားပေးသင့်သနည်း?`,
+        options: [
+          `၂၀၂၇ တွင် ဘဏ်အားလုံးက $5,000+ ခန့်မှန်းထားသဖြင့် High Leverage ဖြင့် All-in ဝယ်ယူသင့်သည်။`,
+          `Volatility 29% နှင့်အညီ Position Size ကို လျှော့ချသတ်မှတ်ပြီး (1%–2% Risk per Trade) $3,500/$3,425 Support နှင့် Fed Data များအပေါ် Stop-Loss ထားရှိရမည်။`,
+          `Stop-Loss မထားဘဲ Holiday-thinned trading အချိန်များတွင်သာ Leverage အပြည့်ဖြင့် ဝင်ရောက်သင့်သည်။`,
+          `J.P. Morgan ၏ ၂၀၂၆ ဇွန်လ ခန့်မှန်းချက် ($6,300) တစ်ခုတည်းကိုသာ ကြည့်၍ Trade လုပ်သင့်သည်။`
+        ],
+        correctIndex: 1,
+        explanation: `မှန်ကန်ပါသည်။ Volatility 29% ရှိသော ဈေးကွက်နှင့် Thin holiday liquidity ကာလများတွင် Position Size ကို စနစ်တကျ ထိန်းညှိခြင်း၊ Invalidation Level ($3,500/$3,425) သတ်မှတ်ခြင်းနှင့် ခန့်မှန်းချက်ရက်စွဲ/မူဝါဒအပြောင်းအလဲများကို တွဲဖက်စိစစ်ခြင်းသည် အသက်သွေးကြော ဖြစ်ပါသည်။`
+      }
+    ];
+
+    /* =========================================================================
+       STATE MANAGEMENT (Persisted via window.notebookAppApi)
+       ========================================================================= */
+
+    let appState = {
+      simYield: 0,
+      simUsd: 0,
+      simGpr: 0,
+      simCb: 0,
+      scenarioTab: `all`,
+      forecastFilter: `all`,
+      conflictCase: 1,
+      quizAnswers: {}
+    };
+
+    let dotPlotChartInstance = null;
+    let forecastsChartInstance = null;
+
+    function getCssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    async function persistState() {
+      const statusEl = document.getElementById(`save-status-text`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+          if (statusEl) {
+            statusEl.textContent = `Saved`;
+          }
+        } catch (err) {
+          if (statusEl) {
+            statusEl.textContent = ``;
+          }
+        }
+      }
+    }
+
+    /* =========================================================================
+       MODULE 1: SIMULATOR & FED DOT PLOT CHART
+       ========================================================================= */
+
+    function updateSimDisplay() {
+      const elYieldVal = document.getElementById(`val-yield`);
+      const elUsdVal = document.getElementById(`val-usd`);
+      const elGprVal = document.getElementById(`val-gpr`);
+      const elCbVal = document.getElementById(`val-cb`);
+      const elPctOut = document.getElementById(`sim-pct-output`);
+      const elPriceOut = document.getElementById(`sim-price-output`);
+
+      if (elYieldVal) elYieldVal.textContent = `${appState.simYield > 0 ? `+` : ``}${appState.simYield} bps`;
+      if (elUsdVal) elUsdVal.textContent = `${appState.simUsd > 0 ? `+` : ``}${Number(appState.simUsd).toFixed(1)}%`;
+      if (elGprVal) elGprVal.textContent = `${appState.simGpr > 0 ? `+` : ``}${appState.simGpr} pts`;
+      if (elCbVal) elCbVal.textContent = `${appState.simCb > 0 ? `+` : ``}${appState.simCb} t`;
+
+      // WGC elasticities:
+      // +50 bps 10Y yield => -10%
+      // +2% USD => -3%
+      // +50 pts GPR => +10%
+      // +50t CB => +3%
+      const yieldEffect = (Number(appState.simYield) / 50) * -10;
+      const usdEffect = (Number(appState.simUsd) / 2) * -3;
+      const gprEffect = (Number(appState.simGpr) / 50) * 10;
+      const cbEffect = (Number(appState.simCb) / 50) * 3;
+
+      const totalPct = yieldEffect + usdEffect + gprEffect + cbEffect;
+      const basePrice = 3648;
+      const impliedPrice = Math.round(basePrice * (1 + totalPct / 100));
+
+      if (elPctOut) {
+        elPctOut.textContent = `${totalPct > 0 ? `+` : ``}${totalPct.toFixed(1)}%`;
+        elPctOut.style.color = totalPct > 0.5 ? getCssVar(`--positive`) : (totalPct < -0.5 ? getCssVar(`--error`) : getCssVar(`--on-surface`));
+      }
+      if (elPriceOut) {
+        elPriceOut.textContent = `$${impliedPrice.toLocaleString(`en-US`)} /oz`;
+      }
+    }
+
+    function updateSimFromSlider(key, val) {
+      const numVal = Number(val);
+      if (key === `yield`) appState.simYield = numVal;
+      if (key === `usd`) appState.simUsd = numVal;
+      if (key === `gpr`) appState.simGpr = numVal;
+      if (key === `cb`) appState.simCb = numVal;
+      updateSimDisplay();
+      persistState();
+    }
+
+    function syncSimSlidersToState() {
+      const sYield = document.getElementById(`slider-yield`);
+      const sUsd = document.getElementById(`slider-usd`);
+      const sGpr = document.getElementById(`slider-gpr`);
+      const sCb = document.getElementById(`slider-cb`);
+      if (sYield) sYield.value = String(appState.simYield);
+      if (sUsd) sUsd.value = String(appState.simUsd);
+      if (sGpr) sGpr.value = String(appState.simGpr);
+      if (sCb) sCb.value = String(appState.simCb);
+      updateSimDisplay();
+    }
+
+    function applySimPreset(preset) {
+      if (preset === `consensus`) {
+        // WGC baseline: USD -1.5%, rates/GPR/CB roughly at baseline
+        appState.simYield = 0;
+        appState.simUsd = -1.5;
+        appState.simGpr = 0;
+        appState.simCb = 0;
+      } else if (preset === `hawkish`) {
+        // Bearish shock: +50 bps yield, +3% USD, -20 pts GPR, -50t CB
+        appState.simYield = 50;
+        appState.simUsd = 3;
+        appState.simGpr = 0;
+        appState.simCb = -50;
+      } else if (preset === `pivot`) {
+        // Bullish slowdown / pivot: -75 bps yield, -3% USD, +20 pts GPR, +100t CB
+        appState.simYield = -75;
+        appState.simUsd = -3;
+        appState.simGpr = 20;
+        appState.simCb = 100;
+      }
+      syncSimSlidersToState();
+      persistState();
+    }
+
+    function renderDotPlotChart() {
+      const canvas = document.getElementById(`dotPlotChart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      const cPrimary = getCssVar(`--data-1`);
+      const cSky = getCssVar(`--data-2`);
+      const cMint = getCssVar(`--data-3`);
+      const cCoral = getCssVar(`--data-4`);
+      const cText = getCssVar(`--on-surface`);
+      const cMuted = getCssVar(`--on-surface-variant`);
+      const cGrid = getCssVar(`--outline-variant`);
+
+      if (dotPlotChartInstance) {
+        dotPlotChartInstance.destroy();
+      }
+
+      dotPlotChartInstance = new Chart(canvas, {
+        type: `bar`,
+        data: {
+          labels: [
+            `3.625% (2 Cuts)`,
+            `4.125% (Sep Med.)`,
+            `4.375% (1 Hike)`,
+            `4.625% (2 Hikes · Med.)`,
+            `4.875% (3 Hikes)`
+          ],
+          datasets: [{
+            label: `FOMC Officials (Total = 18)`,
+            data: [1, 0, 0, 9, 8],
+            backgroundColor: [cMint, cGrid, cGrid, cPrimary, cCoral],
+            borderColor: [cMint, cMuted, cMuted, cPrimary, cCoral],
+            borderWidth: 1,
+            borderRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(ctx) {
+                  return `${ctx.parsed.y} FOMC Official(s)`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: cMuted, font: { family: `JetBrains Mono, monospace`, size: 11 } },
+              grid: { display: false }
+            },
+            y: {
+              beginAtZero: true,
+              max: 11,
+              ticks: { stepSize: 2, color: cMuted, font: { family: `JetBrains Mono, monospace`, size: 11 } },
+              grid: { color: cGrid },
+              title: {
+                display: true,
+                text: `Number of Officials (18)`,
+                color: cText,
+                font: { family: `JetBrains Mono, monospace`, size: 11 }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    /* =========================================================================
+       MODULE 2: SCENARIOS & 10+ SOURCE CHART / TABLE
+       ========================================================================= */
+
+    function selectScenario(mode) {
+      appState.scenarioTab = mode;
+
+      const tabs = [`all`, `bull`, `base`, `bear`];
+      tabs.forEach(function(t) {
+        const btn = document.getElementById(`tab-${t}`);
+        if (btn) {
+          btn.classList.toggle(`btn-active`, t === mode);
+          btn.setAttribute(`aria-selected`, t === mode ? `true` : `false`);
+        }
+      });
+
+      const cardMap = {
+        bull: document.getElementById(`card-bull`),
+        base: document.getElementById(`card-base`),
+        bear: document.getElementById(`card-bear`)
+      };
+
+      Object.keys(cardMap).forEach(function(k) {
+        const card = cardMap[k];
+        if (!card) return;
+        card.classList.remove(`is-selected`, `is-dimmed`);
+        if (mode !== `all`) {
+          if (k === mode) {
+            card.classList.add(`is-selected`);
+          } else {
+            card.classList.add(`is-dimmed`);
+          }
+        }
+      });
+
+      const detail = SCENARIO_DETAILS[mode] || SCENARIO_DETAILS.all;
+      const kickerEl = document.getElementById(`scenario-detail-kicker`);
+      const titleEl = document.getElementById(`scenario-detail-title`);
+      const bodyEl = document.getElementById(`scenario-detail-body`);
+      if (kickerEl) kickerEl.textContent = detail.kicker;
+      if (titleEl) titleEl.textContent = detail.title;
+      if (bodyEl) bodyEl.textContent = detail.body;
+
+      persistState();
+    }
+
+    function filterForecasts(category) {
+      appState.forecastFilter = category;
+      const filterBtns = [`all`, `bull`, `mod`, `cautious`];
+      filterBtns.forEach(function(f) {
+        const btn = document.getElementById(`filter-${f}`);
+        if (btn) {
+          btn.classList.toggle(`btn-active`, f === category);
+        }
+      });
+
+      const filtered = category === `all`
+        ? FORECAST_DATA
+        : FORECAST_DATA.filter(function(item) { return item.category === category; });
+
+      renderForecastTable(filtered);
+      renderForecastsChart(filtered);
+      persistState();
+    }
+
+    function renderForecastTable(rows) {
+      const tbody = document.getElementById(`forecast-table-body`);
+      if (!tbody) return;
+      tbody.innerHTML = ``;
+
+      rows.forEach(function(item) {
+        const tr = document.createElement(`tr`);
+
+        const tdInst = document.createElement(`td`);
+        tdInst.innerHTML = `<strong>${item.institution}</strong>`;
+
+        const tdDate = document.createElement(`td`);
+        tdDate.textContent = item.date;
+
+        const tdVal = document.createElement(`td`);
+        tdVal.className = `num`;
+        tdVal.style.color = item.category === `bull`
+          ? getCssVar(`--positive`)
+          : (item.category === `mod` ? getCssVar(`--primary`) : getCssVar(`--tertiary`));
+        tdVal.textContent = `$${item.value.toLocaleString(`en-US`)}`;
+
+        const tdType = document.createElement(`td`);
+        tdType.textContent = item.typeLabel;
+
+        const tdAssump = document.createElement(`td`);
+        tdAssump.textContent = item.assumption;
+
+        tr.appendChild(tdInst);
+        tr.appendChild(tdDate);
+        tr.appendChild(tdVal);
+        tr.appendChild(tdType);
+        tr.appendChild(tdAssump);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderForecastsChart(rows) {
+      const canvas = document.getElementById(`forecastsChart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      const cPrimary = getCssVar(`--data-1`);
+      const cSky = getCssVar(`--data-2`);
+      const cMint = getCssVar(`--data-3`);
+      const cContext = getCssVar(`--data-context`);
+      const cMuted = getCssVar(`--on-surface-variant`);
+      const cGrid = getCssVar(`--outline-variant`);
+
+      const labels = rows.map(function(r) { return r.institution; });
+      const values = rows.map(function(r) { return r.value; });
+      const colors = rows.map(function(r) {
+        if (r.institution.indexOf(`Archive`) !== -1) return cContext;
+        if (r.category === `bull`) return cMint;
+        if (r.category === `mod`) return cPrimary;
+        return cSky;
+      });
+
+      if (forecastsChartInstance) {
+        forecastsChartInstance.destroy();
+      }
+
+      forecastsChartInstance = new Chart(canvas, {
+        type: `bar`,
+        data: {
+          labels: labels,
+          datasets: [{
+            label: `2027 Forecast (USD / oz)`,
+            data: values,
+            backgroundColor: colors,
+            borderRadius: 4,
+            barThickness: 20
+          }]
+        },
+        options: {
+          indexAxis: `y`,
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(ctx) {
+                  const row = rows[ctx.dataIndex];
+                  return row ? `$${ctx.parsed.x.toLocaleString(`en-US`)}/oz — ${row.typeLabel}` : `$${ctx.parsed.x}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              min: 3000,
+              max: 6500,
+              ticks: {
+                color: cMuted,
+                font: { family: `JetBrains Mono, monospace`, size: 11 },
+                callback: function(v) { return `$${v}`; }
+              },
+              grid: { color: cGrid }
+            },
+            y: {
+              ticks: { color: getCssVar(`--on-surface`), font: { family: `Plus Jakarta Sans, sans-serif`, size: 12 } },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    /* =========================================================================
+       MODULE 3: CONFLICT DETECTIVE
+       ========================================================================= */
+
+    function selectConflictCase(caseId) {
+      appState.conflictCase = caseId;
+      [1, 2, 3].forEach(function(id) {
+        const btn = document.getElementById(`case-btn-${id}`);
+        if (btn) btn.classList.toggle(`btn-active`, id === caseId);
+      });
+
+      const data = CONFLICT_CASES[caseId] || CONFLICT_CASES[1];
+      const kickerEl = document.getElementById(`case-kicker`);
+      const titleEl = document.getElementById(`case-title`);
+      const expEl = document.getElementById(`case-explanation`);
+
+      if (kickerEl) kickerEl.textContent = data.kicker;
+      if (titleEl) titleEl.textContent = data.title;
+      if (expEl) expEl.innerHTML = data.explanation;
+
+      persistState();
+    }
+
+    /* =========================================================================
+       MODULE 4: SELF-CHECK QUIZ
+       ========================================================================= */
+
+    function updateQuizScoreBadge() {
+      let correctCount = 0;
+      QUIZ_QUESTIONS.forEach(function(q) {
+        if (appState.quizAnswers[q.id] === q.correctIndex) {
+          correctCount += 1;
+        }
+      });
+      const badge = document.getElementById(`quiz-score-badge`);
+      if (badge) {
+        badge.textContent = `Score: ${correctCount} / ${QUIZ_QUESTIONS.length}`;
+      }
+    }
+
+    function selectQuizAnswer(questionId, optionIndex) {
+      appState.quizAnswers[questionId] = optionIndex;
+      renderQuiz();
+      persistState();
+    }
+
+    function handleQuizReset(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `သေချာပါက ထပ်နှိပ်ပါ (Click again to reset)`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Quiz ပြန်စရန် (Reset)`;
+      appState.quizAnswers = {};
+      renderQuiz();
+      persistState();
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById(`quiz-container`);
+      if (!container) return;
+      container.innerHTML = ``;
+
+      QUIZ_QUESTIONS.forEach(function(q) {
+        const chosen = appState.quizAnswers[q.id];
+        const hasAnswered = typeof chosen === `number`;
+        const isCorrect = hasAnswered && chosen === q.correctIndex;
+
+        const card = document.createElement(`article`);
+        card.className = `quiz-question-card`;
+
+        const promptEl = document.createElement(`h4`);
+        promptEl.className = `driver-title`;
+        promptEl.textContent = q.prompt;
+        card.appendChild(promptEl);
+
+        const optGroup = document.createElement(`div`);
+        optGroup.className = `quiz-options`;
+
+        q.options.forEach(function(optText, idx) {
+          const btn = document.createElement(`button`);
+          btn.type = `button`;
+          btn.className = `quiz-option`;
+          btn.textContent = optText;
+          btn.onclick = function() {
+            selectQuizAnswer(q.id, idx);
+          };
+
+          if (hasAnswered) {
+            if (idx === q.correctIndex) {
+              btn.classList.add(`is-correct`);
+            } else if (idx === chosen && chosen !== q.correctIndex) {
+              btn.classList.add(`is-wrong`);
+            }
+          }
+          optGroup.appendChild(btn);
+        });
+
+        card.appendChild(optGroup);
+
+        const fb = document.createElement(`div`);
+        fb.className = `quiz-feedback`;
+        if (hasAnswered) {
+          fb.classList.add(`is-visible`);
+          fb.classList.add(isCorrect ? `is-correct-fb` : `is-wrong-fb`);
+          fb.textContent = isCorrect
+            ? `✓ ${q.explanation}`
+            : `✕ ပြန်လည်စဉ်းစားကြည့်ပါ — ${q.explanation}`;
+        }
+        card.appendChild(fb);
+
+        container.appendChild(card);
+      });
+
+      updateQuizScoreBadge();
+    }
+
+    /* =========================================================================
+       INITIALIZATION
+       ========================================================================= */
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = Object.assign({}, appState, saved);
+            if (!appState.quizAnswers || typeof appState.quizAnswers !== `object`) {
+              appState.quizAnswers = {};
+            }
+          }
+        } catch (err) {
+          // Proceed with default state if retrieval fails
+        }
+      }
+
+      syncSimSlidersToState();
+      renderDotPlotChart();
+      selectScenario(appState.scenarioTab || `all`);
+      filterForecasts(appState.forecastFilter || `all`);
+      selectConflictCase(appState.conflictCase || 1);
+      renderQuiz();
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
